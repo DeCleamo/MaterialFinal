@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transmon Qubit Materials Screening — ML Dashboard</title>
+    <meta name="description" content="Interactive ML-powered materials screening dashboard for transmon qubit coherence enhancement. Visualize model performance, feature importance, and candidate material rankings.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- ═══════════════ HERO SECTION ═══════════════ -->
+    <header id="hero">
+        <div class="hero-bg-grid"></div>
+        <div class="hero-glow"></div>
+        <div class="container">
+            <div class="hero-badge">ML-Powered Research</div>
+            <h1>Transmon Qubit<br><span class="gradient-text">Materials Screening</span></h1>
+            <p class="hero-subtitle">Data-driven discovery of materials for enhanced quantum coherence.<br>21,263 superconductors analyzed across 4 decoherence loss channels.</p>
+            <div class="hero-stats" id="heroStats">
+                <div class="stat-card glass">
+                    <span class="stat-value" id="statMaterials">—</span>
+                    <span class="stat-label">Materials Screened</span>
+                </div>
+                <div class="stat-card glass">
+                    <span class="stat-value" id="statR2">—</span>
+                    <span class="stat-label">Best Model R²</span>
+                </div>
+                <div class="stat-card glass">
+                    <span class="stat-value" id="statBest">—</span>
+                    <span class="stat-label">Best Model</span>
+                </div>
+                <div class="stat-card glass">
+                    <span class="stat-value" id="statTopTc">—</span>
+                    <span class="stat-label">Top 10 Avg Tc</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ═══════════════ MODEL COMPARISON ═══════════════ -->
+    <section id="models" class="section">
+        <div class="container">
+            <h2 class="section-title">Model Performance <span class="gradient-text">Comparison</span></h2>
+            <p class="section-desc">Three architectures trained and cross-validated on the UCI Superconductivity Dataset.</p>
+            
+            <div class="model-cards" id="modelCards">
+                <!-- Populated by JS -->
+            </div>
+            
+            <div class="chart-row">
+                <div class="chart-container glass">
+                    <h3>Test Set Metrics</h3>
+                    <canvas id="chartModelComparison"></canvas>
+                </div>
+                <div class="chart-container glass">
+                    <h3>Predicted vs Actual Tc</h3>
+                    <canvas id="chartScatter"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════ FEATURE IMPORTANCE ═══════════════ -->
+    <section id="features" class="section section-alt">
+        <div class="container">
+            <h2 class="section-title">Feature <span class="gradient-text">Importance</span></h2>
+            <p class="section-desc">Which material properties matter most for predicting qubit suitability?</p>
+            
+            <div class="feature-controls">
+                <button class="btn-model active" data-model="XGBoost" id="btnXGB">XGBoost</button>
+                <button class="btn-model" data-model="RandomForest" id="btnRF">Random Forest</button>
+                <button class="btn-model" data-model="NeuralNetwork" id="btnNN">Neural Network</button>
+            </div>
+            
+            <div class="chart-row">
+                <div class="chart-container glass wide">
+                    <h3 id="featureChartTitle">Top Features — XGBoost</h3>
+                    <canvas id="chartFeatures"></canvas>
+                </div>
+                <div class="chart-container glass">
+                    <h3>Loss Channel Breakdown</h3>
+                    <canvas id="chartChannels"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════ CANDIDATE RANKING ═══════════════ -->
+    <section id="ranking" class="section">
+        <div class="container">
+            <h2 class="section-title">Candidate <span class="gradient-text">Rankings</span></h2>
+            <p class="section-desc">Materials ranked by composite Qubit Suitability Score across all decoherence channels.</p>
+            
+            <div class="table-controls">
+                <input type="text" id="searchInput" placeholder="Search candidates..." class="search-input">
+                <select id="sortSelect" class="sort-select">
+                    <option value="rank">Sort by Rank</option>
+                    <option value="qubit_suitability_score">Sort by Score</option>
+                    <option value="predicted_Tc_K">Sort by Tc</option>
+                </select>
+            </div>
+            
+            <div class="table-wrapper glass">
+                <table id="rankingTable">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Score</th>
+                            <th>Predicted Tc (K)</th>
+                            <th>Actual Tc (K)</th>
+                            <th>SM/MA</th>
+                            <th>JTB</th>
+                            <th>SA</th>
+                            <th>TLS</th>
+                            <th>Cryo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rankingBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════ METHODOLOGY ═══════════════ -->
+    <section id="methodology" class="section section-alt">
+        <div class="container">
+            <h2 class="section-title">Research <span class="gradient-text">Methodology</span></h2>
+            <div class="method-grid">
+                <div class="method-card glass">
+                    <div class="method-icon">📊</div>
+                    <h3>Data Source</h3>
+                    <p>UCI Superconductivity Dataset — 21,263 materials with 81 computed features including atomic mass, density, electron affinity, thermal conductivity, and valence statistics.</p>
+                </div>
+                <div class="method-card glass">
+                    <div class="method-icon">⚙️</div>
+                    <h3>Feature Engineering</h3>
+                    <p>6 physics-informed proxy features mapped to the 4 TLS decoherence channels: oxide formation tendency (SM/MA), crystallinity score (JTB), dielectric loss proxy, surface stability (SA), and cryogenic compatibility.</p>
+                </div>
+                <div class="method-card glass">
+                    <div class="method-icon">🧠</div>
+                    <h3>ML Models</h3>
+                    <p>Random Forest (500 trees), XGBoost (1000 estimators), and PyTorch Neural Network (256→128→64→32→1) with BatchNorm, Dropout, and cosine annealing. 5-fold cross-validation.</p>
+                </div>
+                <div class="method-card glass">
+                    <div class="method-icon">🎯</div>
+                    <h3>Scoring</h3>
+                    <p>Composite Qubit Suitability Score: weighted by loss channel contribution — SM/MA (30%), JTB (20%), Tc feasibility (20%), SA (10%), TLS coupling (10%), cryogenic (10%).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════ FOOTER ═══════════════ -->
+    <footer>
+        <div class="container">
+            <p>Transmon Qubit Materials Screening — ML Research Pipeline</p>
+            <p class="footer-sub">Built for quantum coherence engineering research. Data: UCI ML Repository (ID: 464).</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
