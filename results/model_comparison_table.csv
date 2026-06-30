@@ -1,0 +1,4 @@
+Model,Val R²,Val MAE (K),Val RMSE (K),CV R² (mean±std),Test R²,Test MAE (K),Test RMSE (K),Train Time (s)
+RandomForest,0.9166,5.90,9.87,0.9209±0.0052,0.9092,6.07,10.29,56.9
+XGBoost,0.9191,5.73,9.73,0.9261±0.0055,0.9053,5.99,10.51,52.3
+NeuralNetwork,0.8815,7.40,11.77,0.9014±0.0049,0.8539,7.88,13.05,72.4

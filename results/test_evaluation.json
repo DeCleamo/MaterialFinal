@@ -1,0 +1,23 @@
+{
+  "test_metrics": {
+    "RandomForest": {
+      "test_r2": 0.9091816587071934,
+      "test_mae": 6.068721516624257,
+      "test_rmse": 10.289356371581059,
+      "test_mape": 142.83433473048203
+    },
+    "XGBoost": {
+      "test_r2": 0.9052837487569919,
+      "test_mae": 5.988674464221083,
+      "test_rmse": 10.507845457694478,
+      "test_mape": 121.32780995983671
+    },
+    "NeuralNetwork": {
+      "test_r2": 0.8538591505666717,
+      "test_mae": 7.881639229302527,
+      "test_rmse": 13.052305795330769,
+      "test_mape": 233.36630821141262
+    }
+  },
+  "best_model": "RandomForest"
+}
