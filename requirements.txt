@@ -1,5 +1,5 @@
 # ML Pipeline for Transmon Qubit Materials Screening
-# Compatible with Google Colab and CPU-only environments
+# Stacked Generalization Architecture with Matminer Integration
 
 # Core
 numpy>=1.24.0
@@ -12,6 +12,10 @@ xgboost>=2.0.0
 
 # Deep Learning (CPU-only)
 torch>=2.0.0
+
+# Materials Informatics
+matminer>=0.9.0
+pymatgen>=2024.1.1
 
 # Explainability
 shap>=0.42.0
