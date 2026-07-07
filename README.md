@@ -15,7 +15,8 @@
 6. [Running the Pipeline](#6-running-the-pipeline)
 7. [Understanding the Results](#7-understanding-the-results)
 8. [Project Structure](#8-project-structure)
-9. [Citation](#9-citation)
+9. [**Version 2 — Research-Grade Pipeline Upgrade**](#9-version-2--research-grade-pipeline-upgrade)
+10. [Citation](#10-citation)
 
 ---
 
@@ -363,7 +364,9 @@ re/
 
 ---
 
-## 9. Citation
+
+
+## 10. Citation
 
 ```bibtex
 @article{hamidieh2018data,

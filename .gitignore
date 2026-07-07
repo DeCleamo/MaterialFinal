@@ -23,3 +23,4 @@ share/python-wheels/
 
 # Results and data (optional, but good to ignore large data files if any)
 # I won't ignore the results directory so you can push your plots to the repo.
+results/models/*.pkl

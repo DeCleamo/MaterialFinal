@@ -1,23 +1,23 @@
 {
-  "test_metrics": {
-    "RandomForest": {
-      "test_r2": 0.9091816587071934,
-      "test_mae": 6.068721516624257,
-      "test_rmse": 10.289356371581059,
-      "test_mape": 142.83433473048203
-    },
-    "XGBoost": {
-      "test_r2": 0.9052837487569919,
-      "test_mae": 5.988674464221083,
-      "test_rmse": 10.507845457694478,
-      "test_mape": 121.32780995983671
-    },
-    "NeuralNetwork": {
-      "test_r2": 0.8538591505666717,
-      "test_mae": 7.881639229302527,
-      "test_rmse": 13.052305795330769,
-      "test_mape": 233.36630821141262
-    }
+  "stage1_metrics": {
+    "rf_oof_r2": 0.9159841586824284,
+    "nn_oof_r2": 0.9050140220851395
   },
-  "best_model": "RandomForest"
+  "stage3_val_metrics": {
+    "model": "XGBoost_Judge",
+    "train_r2": 0.9882902144255621,
+    "val_r2": 0.8794643955552263,
+    "train_mae": 2.0215720674704576,
+    "val_mae": 8.3462183045004,
+    "train_rmse": 3.713971125519315,
+    "val_rmse": 11.871726839941523,
+    "train_time_sec": 165.4343297481537,
+    "meta_matrix_dim": 182,
+    "total_pipeline_time": 880.2000041007996
+  },
+  "test_metrics": {
+    "test_r2": 0.8758265132772897,
+    "test_mae": 8.254892082710207,
+    "test_rmse": 12.0313916531649
+  }
 }

@@ -1,26 +1,27 @@
 {
-  "RandomForest": {
-    "val_r2": 0.9166032968255148,
-    "val_mae": 5.897181686610054,
-    "val_rmse": 9.87485350378085,
-    "train_time": 56.906986236572266,
-    "cv_r2_mean": 0.9209471324659578,
-    "cv_r2_std": 0.005177120611463876
+  "pipeline_version": "3.0-stacking",
+  "architecture": "RF + NN \u2192 XGBoost Judge",
+  "elapsed_seconds": 882.4417409896851,
+  "total_materials": 21197,
+  "feature_counts": {
+    "original": 81,
+    "matminer": 7,
+    "engineered": 61,
+    "total_input": 149,
+    "meta_matrix": 182
   },
-  "XGBoost": {
-    "val_r2": 0.9190855486246275,
-    "val_mae": 5.734687939638706,
-    "val_rmse": 9.726783896888575,
-    "train_time": 52.3387815952301,
-    "cv_r2_mean": 0.9261478343498067,
-    "cv_r2_std": 0.005475846924915978
-  },
-  "NeuralNetwork": {
-    "val_r2": 0.8815489779398723,
-    "val_mae": 7.401431223819392,
-    "val_rmse": 11.768622340790335,
-    "train_time": 72.44647192955017,
-    "cv_r2_mean": 0.9013889996149043,
-    "cv_r2_std": 0.004942769930931331
+  "stage1_rf_oof_r2": 0.9159841586824284,
+  "stage1_nn_oof_r2": 0.9050140220851395,
+  "stage3_val_r2": 0.8794643955552263,
+  "test_r2": 0.8758265132772897,
+  "test_mae": 8.254892082710207,
+  "test_rmse": 12.0313916531649,
+  "leakage_diagnostic": {
+    "direct_train_r2": 0.9211606895317828,
+    "val_r2": 0.8794643955552263,
+    "train_val_gap": 0.0416962939765565,
+    "rf_oof_r2": 0.9159841586824284,
+    "nn_oof_r2": 0.9050140220851395,
+    "leakage_risk": "LOW"
   }
 }
