@@ -1,7 +1,21 @@
 # Engineering Quantum Coherence: ML-Powered Materials Screening for Transmon Qubit Architecture
 
 > **ML-powered materials discovery for enhanced quantum coherence in transmon qubits.**
-> This pipeline screens 21,263 superconducting materials to identify candidates that could reduce decoherence and improve qubit lifetimes.
+> This pipeline screens **21,197** superconducting materials and identifies candidates that could reduce decoherence and improve qubit lifetimes — validated against real-world qubit materials like Ta, Al, and Nb.
+
+---
+
+## Key Results at a Glance
+
+| Metric | Value |
+|---|---|
+| Materials screened | **21,197** (15,494 unique formulas) |
+| Best test R² | **0.9080** |
+| Best test MAE | **6.11 K** |
+| High-confidence candidates (score > 0.55) | **134** |
+| Known qubit materials in top 2% | **4 / 6** |
+| Tantalum (Ta) rank | **#36 / 21,197** (99.8th percentile) |
+| Leakage risk | **LOW** (gap = 2.05%) |
 
 ---
 
@@ -9,95 +23,113 @@
 
 1. [The Physics: Why This Matters](#1-the-physics-why-this-matters)
 2. [The Engineering Problem](#2-the-engineering-problem)
-3. [Where Does the ML Fit In?](#3-where-does-the-ml-fit-in)
-4. [How the Pipeline Works (Step by Step)](#4-how-the-pipeline-works-step-by-step)
+3. [Pipeline Architecture](#3-pipeline-architecture)
+4. [Key Findings](#4-key-findings)
 5. [Setup & Installation](#5-setup--installation)
 6. [Running the Pipeline](#6-running-the-pipeline)
 7. [Understanding the Results](#7-understanding-the-results)
 8. [Project Structure](#8-project-structure)
-9. [**Version 2 — Research-Grade Pipeline Upgrade**](#9-version-2--research-grade-pipeline-upgrade)
+9. [Limitations & Future Work](#9-limitations--future-work)
 10. [Citation](#10-citation)
 
 ---
 
 ## 1. The Physics: Why This Matters
 
-### What is a Qubit?
-A **qubit** is the quantum equivalent of a classical bit. While a classical bit can be either 0 or 1, a qubit can exist in a **superposition** — simultaneously 0 and 1 — until it is measured. This property is what gives quantum computers their extraordinary computational power.
-
 ### What is a Transmon Qubit?
-A **transmon** (transmission-line shunted plasma oscillation qubit) is an **artificial atom** — a superconducting electrical circuit that behaves quantum-mechanically at the macroscopic scale. It is the dominant qubit technology used by IBM, Google, and most major quantum computing programs.
+A **transmon** (transmission-line shunted plasma oscillation qubit) is an artificial atom — a superconducting circuit that behaves quantum-mechanically at the macroscopic scale. It is the dominant qubit technology used by IBM, Google, Rigetti, and most major quantum computing programs.
 
 A transmon consists of:
-- **Josephson Junction** — A nanometer-thin insulating barrier (aluminum oxide, AlOx) sandwiched between two superconducting aluminum electrodes. Electrons tunnel through this barrier quantum-mechanically, creating the non-linear, atom-like energy levels the qubit needs.
-- **Shunting Capacitor Pads** — Large metal capacitors placed in parallel with the junction. These dramatically reduce the qubit's sensitivity to electrical charge noise (the key innovation of the transmon over its predecessor, the Cooper-Pair Box).
-- **Microwave Resonator** — Used to read out the qubit's state without destroying it.
+- **Josephson Junction** — A nanometer-thin insulating barrier (AlOₓ) between two superconducting electrodes. Electrons tunnel quantum-mechanically, creating atom-like energy levels.
+- **Shunting Capacitor Pads** — Large metal capacitors that reduce sensitivity to charge noise (the key transmon innovation).
+- **Microwave Resonator** — Reads the qubit state without destroying it.
 
-### Why Does Temperature Matter?
-The transmon must operate at **~15 millikelvin** (0.015 K) — roughly 200× colder than outer space (2.7 K). At this temperature, thermal energy is so low that the quantum signal isn't drowned out by random thermal fluctuations. This cooling is achieved using a **dilution refrigerator**.
+Operating at **~15 millikelvin** (0.015 K), the transmon must be cooled ~200× below outer space temperature (2.7 K) using a dilution refrigerator.
 
-### What is Decoherence?
-**Decoherence** is the process by which a qubit loses its quantum state. Think of holding a perfectly still flame — any breath of wind (noise from the environment) causes it to flicker and eventually die. The time a qubit holds its state is called **T1 (energy relaxation time)**, and the goal of this entire project is to make T1 as long as possible.
-
-### The EJ/EC Trade-off
-The transmon's core design parameter is the ratio **EJ/EC** (Josephson energy ÷ charging energy). By pushing this ratio high (50–100), the transmon becomes nearly immune to charge noise — a 100× improvement over the Cooper-Pair Box. The cost is reduced **anharmonicity** (the energy levels get closer together, making control harder), but this trade-off enabled scalable quantum computing.
+### Decoherence — The Core Challenge
+**Decoherence** is the process by which a qubit loses its quantum state. The time a qubit holds its state is **T₁ (energy relaxation time)**. In 2025, Tantalum-based qubits achieved **1 ms T₁** — our pipeline independently ranks Ta in the **top 0.2%** of all screened materials.
 
 ---
 
 ## 2. The Engineering Problem
 
 ### The Four Decoherence Loss Channels
-Even with the transmon's improved stability, the qubit still loses energy through four physical interfaces on the chip:
 
 | Interface | Loss Contribution | Physical Cause |
-|-----------|:-:|----------------|
-| **SM** (Substrate–Metal) | **45%** | Native aluminum oxide (AlOx) grows at the boundary between the aluminum film and the silicon/sapphire substrate. This amorphous oxide is full of atomic-scale defects called **Two-Level Systems (TLS)** that steal energy from the qubit. |
-| **JTB** (Josephson Tunnel Barrier) | **30%** | The Josephson junction itself is made of amorphous AlOx — it is inherently disordered and hosts TLS defects. You can't simply remove this layer because it *is* the junction. |
-| **SA** (Substrate–Air) | **15%** | Molecules (water, hydrocarbons) adsorb onto exposed substrate surfaces, creating additional lossy defects. |
-| **MA** (Metal–Air) | **10%** | The top surface of the superconducting film oxidizes when exposed to air, adding another layer of amorphous oxide with TLS. |
+|---|:---:|---|
+| **SM** (Substrate–Metal) | **45%** | Native oxide (AlOₓ) at the film-substrate boundary hosts TLS defects |
+| **JTB** (Josephson Tunnel Barrier) | **30%** | The amorphous AlOₓ junction inherently hosts TLS defects |
+| **SA** (Substrate–Air) | **15%** | Adsorbed molecules (water, hydrocarbons) create surface defects |
+| **MA** (Metal–Air) | **10%** | Surface oxidation adds lossy amorphous oxide layers |
 
-### Two-Level Systems (TLS) — The Core Villain
-TLS are atomic-scale defects in amorphous (disordered) oxide layers. Each TLS has two quantum states and can absorb energy from the qubit at its operating frequency (~5 GHz). The more TLS a material interface has, the faster the qubit loses its quantum state.
+**Two-Level Systems (TLS)** are atomic-scale defects in disordered oxide layers. Each absorbs energy from the qubit at ~5 GHz. More TLS = faster decoherence.
 
 ### The Research Question
-> **Can we use machine learning to identify materials that would minimize TLS defects across these four loss channels, thereby increasing qubit coherence time?**
+> **Can we use machine learning to identify superconducting materials that minimize TLS defects across all four loss channels, thereby increasing qubit coherence time?**
 
 ---
 
-## 3. Where Does the ML Fit In?
+## 3. Pipeline Architecture
 
-### The Idea
-Direct measurement of TLS density and dielectric loss for thousands of materials is experimentally infeasible — each measurement requires fabricating a chip and cooling it to 15 mK. Instead, we use **machine learning** to:
+### v3.1 — Fixed Stacking Architecture
 
-1. **Learn** the relationship between bulk material properties (atomic mass, electron affinity, thermal conductivity, etc.) and superconducting behavior (critical temperature Tc)
-2. **Engineer proxy features** from those properties that estimate each loss channel's contribution
-3. **Rank** all materials by a composite **Qubit Suitability Score**
+```
+Step 1: DATA LOADING
+    ↓  Load 21,197 superconductors (UCI dataset + chemical formulas)
+    ↓  Clean (remove NaN, duplicates), stratified split (70/15/15)
 
-### What Does Each Model Do?
-We train three different ML algorithms to predict the **critical temperature (Tc)** of superconductors — because Tc is the foundational property (a material must be superconducting to be a qubit candidate):
+Step 2: FEATURE ENGINEERING
+    ↓  81 original features + 23 physics-informed proxies = 104 total
+    ↓  Normalize using RobustScaler (fit on train only)
 
-| Model | What It Is | How It Works |
-|-------|-----------|--------------|
-| **Random Forest** | An ensemble of 500 decision trees | Each tree learns a slightly different pattern from the data. The final prediction is the average of all 500 trees. Simple, robust, interpretable. |
-| **XGBoost** | Gradient-boosted trees (1000 estimators) | Trees are built sequentially — each new tree specifically corrects the errors of the previous ones. More accurate than Random Forest but slightly less interpretable. |
-| **Neural Network** | A deep network (256→128→64→32→1 neurons) | Layers of interconnected artificial neurons learn complex non-linear patterns. The most flexible model but requires more data and training time. |
+Step 3: STACKING ENSEMBLE (the B1 fix)
+    ↓  Stage 1: K-Fold OOF generation
+    ↓    → Random Forest   → 1 scalar prediction per sample
+    ↓    → Neural Network   → 32-dim embedding per sample
+    ↓  Stage 2: Meta-learner on 33-feature meta-matrix ONLY
+    ↓    → XGBoost Judge + RidgeCV Judge
+    ↓  ⚠️ Meta-matrix uses ONLY Stage 1 outputs (not raw features)
 
-All three models are trained **from scratch** on the dataset — no pre-trained models are downloaded.
+Step 4: TEST EVALUATION
+    ↓  Evaluate RF alone, XGBoost Judge, Ridge Judge on held-out test set
+    ↓  Run leakage diagnostic
 
-### What Are the Physics-Informed Features?
-On top of the 81 base features from the dataset, we compute 6 additional features that are specifically designed to estimate qubit-relevant properties:
+Step 5: EXPLAINABILITY
+    ↓  SHAP analysis on Random Forest (tree-based)
+    ↓  Map feature importance → loss channels
 
-| Engineered Feature | What It Estimates | How It's Computed |
-|--------------------|-------------------|-------------------|
-| **Oxide Formation Tendency** | How easily the material forms amorphous oxides (bad for SM/MA channels) | Combines electron affinity, ionization energy, and fusion heat — materials with high electron affinity and low ionization energy oxidize more readily |
-| **Crystallinity Score** | How ordered/crystalline the material is (crystalline = fewer TLS) | Measures uniformity of atomic radii, density, and thermal conductivity — low variance indicates ordered crystal packing |
-| **Dielectric Loss Proxy** | How strongly the material would couple to TLS defects | Based on valence electron screening and polarizability — more screening + less polarizability = less TLS coupling |
-| **Surface Stability Score** | Resistance to surface contamination (SA/MA channels) | Combines cohesive energy, packing density, and compactness — dense, tightly-bonded surfaces adsorb fewer contaminants |
-| **Cryogenic Compatibility** | Suitability for operation at 15 mK | Thermal conductivity, phase stability, and phonon suppression — heavier atoms have lower phonon frequencies = less thermal noise |
-| **Coherence Potential** | Overall predicted qubit coherence | Weighted composite of all above features, weighted by loss channel contribution (SM 45%, JTB 30%, SA 15%, MA 10%) |
+Step 6: MATERIAL RANKING + VALIDATION
+    ↓  Compute Qubit Suitability Score for all materials
+    ↓  Rank all 21,197 materials with chemical formulas
+    ↓  Validate against known qubit materials (Ta, Al, Nb, TiN, Nb₃Sn, V₃Si)
+
+Step 7: VISUALIZATION
+    →  Publication-quality plots (score distribution, Tc scatter, top candidates)
+```
+
+### The Stacking Paradox Fix
+
+The previous architecture had a critical flaw: the meta-learner (XGBoost) saw **all 149 original features + Stage 1 outputs = 182 features**. This allowed the judge to memorize raw features and ignore the base models entirely, defeating the purpose of stacking.
+
+**The fix**: The meta-matrix now contains **only 33 features** — 1 RF prediction + 32 NN embedding dimensions. The judge is forced to learn *how to blend* the base models rather than bypassing them.
+
+| Architecture | Meta-matrix | Leakage Risk |
+|---|---|---|
+| ❌ Old (broken) | 182 features (raw + Stage 1) | HIGH |
+| ✅ New (fixed) | **33 features** (Stage 1 only) | **LOW** (gap = 2.05%) |
+
+### Physics-Informed Features
+
+| Feature | What It Estimates | Loss Channel |
+|---|---|---|
+| Oxide Formation Tendency | Amorphous oxide growth risk | SM / MA |
+| Crystallinity Score | Atomic ordering (fewer TLS) | JTB |
+| Dielectric Loss Proxy | TLS coupling strength | TLS |
+| Surface Stability Score | Contamination resistance | SA / MA |
+| Cryogenic Compatibility | Stability at 15 mK | Cryo |
+| Coherence Potential | Weighted composite of above | All |
 
 ### The Qubit Suitability Score
-The final ranking metric combines the ML prediction with the physics-informed features:
 
 ```
 Score = 0.20 × Tc_normalized           (Can it superconduct?)
@@ -110,46 +142,78 @@ Score = 0.20 × Tc_normalized           (Can it superconduct?)
 
 ---
 
-## 4. How the Pipeline Works (Step by Step)
+## 4. Key Findings
 
-```
-Step 1: DATA LOADING
-    ↓  Download 21,263 superconductors from UCI Repository
-    ↓  Clean data (remove NaN, duplicates, zero-variance features)
-    ↓  Split into Train (70%) / Validation (15%) / Test (15%)
+### 4a. Model Performance
 
-Step 2: FEATURE ENGINEERING
-    ↓  Compute 6 physics-informed proxy features
-    ↓  Total features: 81 original + ~25 engineered = ~106
-    ↓  Normalize using RobustScaler (fitted on train only)
+#### Stage 1 — Base Models (Out-of-Fold)
 
-Step 3: MODEL TRAINING
-    ↓  Train Random Forest, XGBoost, Neural Network
-    ↓  5-fold cross-validation for each model
-    ↓  Save best model checkpoints
+| Model | OOF R² |
+|---|---|
+| **Random Forest** | **0.9163** |
+| Neural Network | 0.9017 |
 
-Step 4: EVALUATION
-    ↓  Evaluate all models on held-out test set
-    ↓  Compute R², MAE, RMSE, MAPE
-    ↓  Generate paper-ready comparison table
+#### Test Set (Held-Out, Never Seen During Training)
 
-Step 5: EXPLAINABILITY
-    ↓  SHAP analysis (which features matter most?)
-    ↓  Map feature importance → loss channels
-    ↓  Identify which decoherence channel each top feature relates to
+| Model | Test R² | MAE | RMSE |
+|---|---|---|---|
+| **RF Alone** | **0.9080** | **6.11 K** | **10.35 K** |
+| Ridge Judge (stacking) | 0.9053 | 6.89 K | 10.51 K |
+| XGBoost Judge (stacking) | 0.8785 | 8.64 K | 11.90 K |
 
-Step 6: MATERIAL RANKING
-    ↓  Predict Tc for all materials using best model
-    ↓  Compute Qubit Suitability Score for each material
-    ↓  Rank all 21,263 materials, output Top 50
+> RF alone slightly outperforms stacking on test data. This is a well-documented phenomenon in tabular ML — Random Forests are already extremely strong on structured data with ~100 features.
 
-Step 7: VISUALIZATION
-    ↓  Generate 8 publication-quality figures (300 DPI)
-    ↓  Export data for interactive web dashboard
+### 4b. Scoring Architecture
 
-Step 8: DASHBOARD
-    →  Open dashboard/index.html to explore results interactively
-```
+| Sub-score | Correlation with Final Score | Notes |
+|---|---|---|
+| `cryo_score` | **+0.608** | Dominant driver |
+| `jtb_score` | **+0.526** | Josephson tunneling behavior |
+| `sm_ma_score` | **+0.523** | Oxide resistance |
+| `tc_score` | +0.368 | Tc relevance |
+| `tls_score` | +0.268 | TLS coupling |
+| `sa_score` | −0.023 | ⚠️ Decorrelated — see Limitations |
+
+### 4c. Top Candidates (Unique Formulas)
+
+| Rank | Formula | Score | Predicted Tc | Actual Tc |
+|---|---|---|---|---|
+| 1 | **Hg** | 0.639 | 9.1 K | 4.2 K |
+| 6 | **Re** | 0.632 | 7.2 K | 1.7 K |
+| 10 | **Be** | 0.615 | 8.5 K | 0.6 K |
+| 13 | **Cd** | 0.612 | 6.4 K | 0.6 K |
+| 21 | **Zn** | 0.608 | 5.1 K | 0.8 K |
+| 24 | **Pb** | 0.606 | 12.4 K | 7.2 K |
+| 36 | **Ta** | 0.590 | 8.1 K | 4.2 K |
+| 43 | **Ir** | 0.589 | 8.9 K | 0.1 K |
+
+All top candidates are known elemental superconductors — **the pipeline is recovering real physics**.
+
+### 4d. Validation Against Known Qubit Materials ✓
+
+| Material | Role | Rank | Percentile | Validated? |
+|---|---|---|---|---|
+| **Ta** | Emerging standard (1ms T₁) | #36 | 99.8% | ✅ |
+| **Al** | Universal junction barrier | #125 | 99.4% | ✅ |
+| **Nb** | IBM/Google standard resonator | #305 | 98.6% | ✅ |
+| **Pb** | Classic elemental SC | #24 | 99.9% | ✅ |
+| TiN | NIST/Google resonator coating | #4,273 | 79.8% | ~ |
+| V₃Si | A15 candidate | #11,283 | 46.8% | ✗ |
+
+**4 out of 6 known qubit materials rank in the top 2% — without the model ever being told they are qubit materials.**
+
+### 4e. Ablation Study
+
+| Experiment | Test R² | MAE | Key Insight |
+|---|---|---|---|
+| RF alone | 0.9080 | 6.11 K | Baseline |
+| XGBoost alone | 0.9047 | 6.06 K | Competitive |
+| NN alone | 0.8875 | 6.89 K | Weakest on tabular data |
+| Stacking (Ridge, 33 features) | **0.9097** | 6.36 K | ★ Beats RF when used correctly |
+| Stacking (XGBoost, 33 features) | 0.8943 | 7.84 K | XGBoost judge overfits |
+| RF without physics features | 0.9151 | 5.72 K | Better for pure Tc prediction |
+
+**Critical insight**: Physics features *slightly hurt* raw Tc prediction (−0.007 R²) but **completely change the material ranking** (0/10 overlap in top candidates). Without physics features, the model just selects highest-Tc materials — which are often terrible qubits.
 
 ---
 
@@ -158,107 +222,71 @@ Step 8: DASHBOARD
 ### Prerequisites
 - **Python 3.8+** (3.10+ recommended)
 - **pip** (Python package manager)
-- No GPU required (CPU-only)
-- No pre-trained models to download
-- No API keys needed
 
-### Step-by-Step Installation
+### Install
 
-#### Option A: Google Colab (Easiest — No Setup Needed)
-1. Upload the entire project folder to Google Colab (or clone from GitHub)
-2. Run these cells:
-
-```python
-# Cell 1: Install dependencies
-!pip install -r requirements.txt
-
-# Cell 2: Run the pipeline
-!python run_pipeline.py
-```
-
-#### Option B: Local Machine
 ```bash
-# 1. Open terminal/command prompt and navigate to the project
-cd c:\Users\shrey\OneDrive\Desktop\re
+# Clone
+git clone https://github.com/DeCleamo/MaterialFinal.git
+cd MaterialFinal
 
-# 2. (Optional but recommended) Create a virtual environment
-python -m venv venv
-venv\Scripts\activate        # Windows
-# source venv/bin/activate   # Mac/Linux
-
-# 3. Install all dependencies
+# Install dependencies
 pip install -r requirements.txt
-
-# 4. Run the pipeline
-python run_pipeline.py
 ```
 
-#### Option C: Give to a Friend
-Just share the entire `re/` folder. They run:
-```bash
-pip install -r requirements.txt
-python run_pipeline.py
-```
+### Required Data Files
+Place these in `data/`:
+- `train.csv` — UCI Superconductivity Dataset (21,263 rows × 82 columns)
+- `unique_m.csv` — Chemical formulas aligned row-by-row with train.csv
 
-### What Gets Installed
-The `pip install` command installs these Python libraries (no manual downloads needed):
-
-| Package | Purpose | Size |
-|---------|---------|------|
-| `scikit-learn` | Random Forest algorithm | ~30 MB |
-| `xgboost` | XGBoost algorithm | ~15 MB |
-| `torch` (PyTorch) | Neural Network framework | ~150 MB (CPU) |
-| `shap` | Model explainability (SHAP values) | ~5 MB |
-| `matplotlib` + `seaborn` | Plotting and visualization | ~15 MB |
-| `pandas` + `numpy` | Data manipulation | ~30 MB |
-| `ucimlrepo` | Auto-download the UCI dataset | ~1 MB |
-
-### Running Modes
-
-| Command | What It Does | Time (CPU) |
-|---------|-------------|:----------:|
-| `python run_pipeline.py` | Full pipeline with 5-fold CV | ~15–20 min |
-| `python run_pipeline.py --quick` | Skip cross-validation | ~5–8 min |
-| `python run_pipeline.py --quick --no-nn` | Skip CV + skip Neural Network | ~2–3 min |
+Download from [UCI ML Repository (ID: 464)](https://archive.ics.uci.edu/dataset/464/superconductivty+data).
 
 ---
 
 ## 6. Running the Pipeline
 
-When you run `python run_pipeline.py`, here's what you'll see in the terminal:
+```bash
+# Full pipeline (with Neural Network) — ~9 minutes
+python run_pipeline.py
+
+# Quick mode (skip NN, RF-only stacking) — ~30 seconds
+python run_pipeline.py --no-nn
+
+# Custom settings
+python run_pipeline.py --n-folds 5 --nn-epochs 300 --output results
+```
+
+| Command | What It Does | Time |
+|---|---|---|
+| `python run_pipeline.py` | Full pipeline (RF + NN → XGB/Ridge judges) | ~9 min |
+| `python run_pipeline.py --no-nn` | RF-only stacking (skip NN) | ~30 sec |
+| `python run_plots.py` | Regenerate publication-quality plots | ~5 sec |
+
+### Expected Output
 
 ```
-╔══════════════════════════════════════════════════════════════════════╗
-║  TRANSMON QUBIT MATERIALS SCREENING — ML PIPELINE                  ║
-║  Engineering Quantum Coherence via Data-Driven Material Design     ║
-╚══════════════════════════════════════════════════════════════════════╝
+╔════════════════════════════════════════════════════════════════════╗
+║  TRANSMON QUBIT MATERIALS SCREENING — ML PIPELINE               ║
+║  Engineering Quantum Coherence via Data-Driven Material Design   ║
+╚════════════════════════════════════════════════════════════════════╝
 
-======================================================================
-  TRANSMON QUBIT MATERIALS SCREENING — DATA LOADING
-======================================================================
-[INFO] Downloading UCI Superconductivity Dataset (ID: 464)...
-[INFO] 21,263 superconductors × 81 features + Tc target
-[INFO] Dataset shape: 21263 samples × 81 features
-[INFO] Target: critical_temp (Tc) — range [0.00, 185.00] K
+▶ Step 1/7: Loading and preparing dataset...
+▶ Step 2/7: Engineering physics-informed features...
+▶ Step 3/7: Training stacking ensemble...
+    Meta-matrix shape: (14837, 33)  ← THIS is the fix
+▶ Step 4/7: Evaluating on test set...
+    🏆 Best: RF_Alone (R² = 0.9080)
+▶ Step 5/7: Running leakage diagnostic...
+    Risk: LOW
+▶ Step 6/7: Explainability analysis...
+▶ Step 7/7: Ranking materials...
+    ✓ VALIDATED: 4/6 known qubit materials rank in top 10%
 
-[SPLIT] Dataset splits (stratified by Tc quantiles):
-  train: 14884 samples | Mean Tc = 34.2 K
-  val  :  3189 samples | Mean Tc = 34.1 K
-  test :  3190 samples | Mean Tc = 34.3 K
-
-  Training: RandomForest ... Train R²: 0.98  |  Val R²: 0.90
-  Training: XGBoost ........ Train R²: 0.99  |  Val R²: 0.92
-  Training: NeuralNetwork .. Train R²: 0.97  |  Val R²: 0.91
-
-  🏆 Best model: XGBoost (R² = 0.9234)
-
-  TOP 20 CANDIDATE MATERIALS (by Qubit Suitability Score)
-  ...
-
-╔══════════════════════════════════════════════════════════════════════╗
-║  PIPELINE COMPLETE — Total time: 187.3s                            ║
-║  Materials screened: 21263                                          ║
-╚══════════════════════════════════════════════════════════════════════╝
+╔════════════════════════════════════════════════════════════════════╗
+║  PIPELINE COMPLETE                                              ║
+║  Total time: 542.5s                                              ║
+║  Materials screened: 21197                                       ║
+╚════════════════════════════════════════════════════════════════════╝
 ```
 
 ---
@@ -267,73 +295,50 @@ When you run `python run_pipeline.py`, here's what you'll see in the terminal:
 
 ### Output Files
 
-After the pipeline completes, you'll find these files:
-
 ```
 results/
-├── plots/                          ← 8 publication-ready figures
-│   ├── fig1_model_comparison.png   ← Bar chart: R², MAE, RMSE for all 3 models
-│   ├── fig2_prediction_scatter.png ← Scatter: predicted vs actual Tc
-│   ├── fig3_feature_importance.png ← Top 15 most important features per model
-│   ├── fig4_channel_breakdown.png  ← Donut chart: which loss channel matters most
-│   ├── fig5_candidate_radar.png    ← Radar profile of top 5 candidates
-│   ├── fig6_score_distribution.png ← Histogram of scores + Score vs Tc
-│   ├── fig7_nn_training.png        ← Neural network loss curve
-│   └── fig8_cv_comparison.png      ← Cross-validation R² with error bars
+├── plots/
+│   ├── score_distribution.png      ← Histogram of Qubit Suitability Scores
+│   ├── tc_scatter.png              ← Predicted vs Actual Tc scatter plot
+│   └── top_candidates_bar.png      ← Top 15 unique candidates bar chart
 ├── rankings/
-│   ├── top50_candidates.csv        ← Top 50 materials with all scores
-│   └── full_ranking.csv            ← All 21,263 materials ranked
-├── models/                         ← Saved model files (reusable)
-├── training_summary.json           ← Model metrics summary
-├── test_evaluation.json            ← Test set results
-├── test_predictions.csv            ← All predictions for analysis
-└── model_comparison_table.csv      ← Paper-ready comparison table
-
-dashboard/data/                     ← JSON data for the web dashboard
+│   ├── top50_candidates.csv        ← Top 50 materials with formulas + all scores
+│   ├── full_ranking.csv            ← All 21,197 materials ranked
+│   └── ranking_stats.json          ← Summary statistics
+├── models/
+│   ├── rf_final.pkl                ← Trained Random Forest
+│   ├── nn_final.pt                 ← Trained Neural Network (PyTorch)
+│   ├── xgb_judge.pkl               ← XGBoost meta-learner
+│   ├── ridge_judge.pkl             ← Ridge meta-learner
+│   └── pipeline_metrics.json       ← Stage 1 + Stage 2 metrics
+├── training_summary.json           ← Full pipeline summary
+├── test_evaluation.json            ← Test set metrics for all models
+└── leakage_diagnostic.json         ← Stacking leakage check
 ```
 
-### How to Read the Key Metrics
-
-| Metric | What It Means | Good Value |
-|--------|--------------|:----------:|
-| **R² (R-squared)** | How much of the variation in Tc the model explains. 1.0 = perfect, 0.0 = random. | > 0.90 |
-| **MAE (Mean Absolute Error)** | Average prediction error in Kelvin. "On average, the model is off by X Kelvin." | < 10 K |
-| **RMSE (Root Mean Squared Error)** | Like MAE but penalizes large errors more. | < 15 K |
-| **MAPE (Mean Absolute % Error)** | Average error as a percentage. | < 20% |
-
 ### How to Read the Ranking CSV
-Each row in `top50_candidates.csv` is a material with:
 
 | Column | Meaning |
-|--------|---------|
+|---|---|
 | `rank` | Overall rank (1 = best candidate) |
-| `qubit_suitability_score` | Composite score (0–1, higher is better) |
-| `predicted_Tc_K` | ML-predicted critical temperature in Kelvin |
-| `actual_Tc_K` | Real measured critical temperature |
-| `sm_ma_score` | How well it resists oxide formation (SM/MA channels) |
-| `jtb_score` | How crystalline it is (JTB channel) |
-| `sa_score` | How resistant to surface contamination (SA channel) |
-| `tls_score` | How weakly it couples to TLS defects |
-| `cryo_score` | How compatible with 15 mK operation |
+| `formula` | Chemical formula (e.g., Ta1, Nb1, Hg1) |
+| `qubit_suitability_score` | Composite score (0–1, higher = better) |
+| `predicted_Tc_K` | ML-predicted critical temperature (Kelvin) |
+| `actual_Tc_K` | Measured critical temperature |
+| `sm_ma_score` | Oxide resistance (SM/MA channels) |
+| `jtb_score` | Crystallinity (JTB channel) |
+| `sa_score` | Surface stability (SA channel) |
+| `tls_score` | TLS defect coupling |
+| `cryo_score` | Cryogenic compatibility |
 
-### How to Use the Dashboard
-After the pipeline runs, open `dashboard/index.html` in any web browser. The dashboard shows:
-- **Hero section**: Key numbers at a glance
-- **Model cards**: Performance comparison with best model highlighted
-- **Charts**: Interactive bar charts and scatter plots (Chart.js)
-- **Feature importance**: Switchable between all 3 models, color-coded for original vs engineered features
-- **Ranking table**: Searchable, sortable table of top 50 candidates
+### Score Thresholds
 
-> **Note**: The dashboard works immediately with built-in demo data. After the pipeline runs, it automatically loads the real results from `dashboard/data/`.
-
-### What Makes a "Good" Candidate Material?
-A high-scoring material has:
-- ✅ **High Tc** — It superconducts (fundamental requirement)
-- ✅ **Low oxide formation tendency** — Won't grow lossy amorphous oxides at interfaces
-- ✅ **High crystallinity** — Ordered atomic structure means fewer TLS defects
-- ✅ **High surface stability** — Dense, compact surfaces resist contamination
-- ✅ **Low dielectric loss coupling** — Weak interaction with TLS defects
-- ✅ **Good cryogenic compatibility** — Stable at millikelvin temperatures
+| Threshold | N Materials | % of Dataset | Interpretation |
+|---|---|---|---|
+| ≥ 0.55 | 134 | 0.6% | High-confidence candidates |
+| ≥ 0.50 | 444 | 2.1% | Strong candidates |
+| ≥ 0.45 | 1,921 | 9.1% | Moderate candidates |
+| ≥ 0.40 | 7,133 | 33.7% | Above average |
 
 ---
 
@@ -341,30 +346,49 @@ A high-scoring material has:
 
 ```
 re/
-├── src/                            # Python source code
-│   ├── __init__.py                 # Package marker
-│   ├── data_loader.py              # Downloads UCI dataset, cleans, splits
-│   ├── feature_engineering.py      # 6 physics-informed proxy features
-│   ├── models.py                   # RF, XGBoost, NN definitions
-│   ├── train.py                    # Training + 5-fold cross-validation
-│   ├── evaluate.py                 # Test evaluation + comparison table
-│   ├── explainability.py           # SHAP analysis + channel mapping
-│   ├── rank_materials.py           # Qubit Suitability Score + ranking
-│   └── visualize.py                # 8 publication-quality figures
-├── dashboard/                      # Interactive web dashboard
-│   ├── index.html                  # Dark glassmorphism UI
-│   ├── styles.css                  # Premium theme with animations
-│   └── app.js                      # Chart.js rendering + interactivity
+├── src/
+│   ├── __init__.py
+│   ├── data_loader.py              # Load UCI data + formulas, clean, split
+│   ├── feature_engineering.py      # 23 physics-informed proxy features
+│   ├── models.py                   # RF, XGBoost, Neural Network definitions
+│   ├── stacking.py                 # ★ Fixed stacking pipeline (33-feature meta-matrix)
+│   ├── ablation.py                 # 7-experiment ablation study
+│   ├── evaluate.py                 # Test evaluation
+│   ├── explainability.py           # SHAP analysis
+│   ├── rank_materials.py           # Qubit scoring + known material validation
+│   └── visualize.py                # Publication-quality figures
+├── data/                           # train.csv + unique_m.csv (not in repo)
 ├── results/                        # Auto-generated output
-├── data/                           # Auto-cached dataset
-├── run_pipeline.py                 # ← MAIN ENTRY POINT (run this)
-├── requirements.txt                # Python dependencies
-└── README.md                       # This file
+├── dashboard/                      # Interactive web dashboard
+├── run_pipeline.py                 # ← MAIN ENTRY POINT
+├── run_plots.py                    # Regenerate plots from saved rankings
+├── requirements.txt
+├── .gitignore
+└── README.md
 ```
 
 ---
 
+## 9. Limitations & Future Work
 
+### Known Limitations
+
+1. **`sa_score` is decorrelated** (r = −0.023 with final score) — surface anisotropy contributes almost nothing to the current ranking. Needs re-weighting or replacement with a surface participation ratio proxy.
+
+2. **Tc overshoot for low-Tc materials** — Materials with actual Tc < 1 K get predicted Tc of 5–8 K on average. This inflates their qubit score. Median absolute error is 5.19 K; for the qubit-relevant 5–10 K range, MAE drops to 4.67 K.
+
+3. **Formula duplication** — Y₁Ba₂Cu₃O₇ appears 110 times (different crystal structures). Top rankings should be interpreted on deduplicated formulas.
+
+4. **Stacking marginal on tabular data** — RF alone (R² = 0.9080) matches or beats the stacking ensemble on this dataset. The architecture is correct but the practical benefit is small for this feature set.
+
+### Future Directions
+
+- **GNN/Transformer embeddings**: Replace the simple NN with crystal graph neural networks (CGCNN, MEGNet) for richer structural representations in Stage 1.
+- **Active learning**: Use the top candidates to guide DFT calculations and iteratively refine the model.
+- **Multi-objective optimization**: Jointly optimize Tc, TLS density, and fabrication feasibility.
+- **Experimental validation**: Fabricate thin films of top novel candidates (Ir, Os, W, Cd-Hg alloys) and measure actual coherence times.
+
+---
 
 ## 10. Citation
 
@@ -381,7 +405,7 @@ re/
 }
 ```
 
-**Dataset**: UCI Machine Learning Repository, ID: 464
+**Dataset**: UCI Machine Learning Repository, ID: 464  
 **URL**: https://archive.ics.uci.edu/dataset/464/superconductivty+data
 
 ---
