@@ -50,17 +50,42 @@ def download_dataset(cache_dir="data"):
     return X, y, feature_names
 
 
-def clean_dataset(X, y):
+def load_formulas(cache_dir="data"):
+    """
+    Load chemical formulas from unique_m.csv.
+    
+    The UCI Superconductivity dataset is derived from the SuperCon database.
+    unique_m.csv contains the original chemical formulas aligned row-by-row
+    with train.csv (and thus with the UCI repo data).
+    
+    Returns:
+        pd.Series: Chemical formulas indexed to match X and y.
+    """
+    formula_path = os.path.join(cache_dir, "unique_m.csv")
+    if not os.path.exists(formula_path):
+        print("[WARN] unique_m.csv not found — formulas will be unavailable")
+        return None
+    
+    um = pd.read_csv(formula_path)
+    formulas = um["material"]
+    print(f"[INFO] Loaded {len(formulas)} chemical formulas from unique_m.csv")
+    print(f"[INFO] Examples: {formulas.iloc[:3].tolist()}")
+    return formulas
+
+
+def clean_dataset(X, y, formulas=None):
     """
     Clean and validate the dataset.
     
     - Remove rows with NaN values
     - Remove duplicate rows
     - Remove zero-variance features
-    - Log transformations for skewed features
+    - Handle infinite values
+    
+    Formulas (if provided) are kept aligned with X and y throughout.
     
     Returns:
-        tuple: (cleaned_X, cleaned_y, removed_info)
+        tuple: (cleaned_X, cleaned_y, formulas_or_None, removed_info)
     """
     initial_shape = X.shape
     removed_info = {}
@@ -71,6 +96,8 @@ def clean_dataset(X, y):
     if nan_count > 0:
         X = X[~nan_mask].reset_index(drop=True)
         y = y[~nan_mask].reset_index(drop=True)
+        if formulas is not None:
+            formulas = formulas[~nan_mask].reset_index(drop=True)
         removed_info["nan_rows"] = int(nan_count)
         print(f"[CLEAN] Removed {nan_count} rows with NaN values")
     
@@ -81,6 +108,8 @@ def clean_dataset(X, y):
     if dup_count > 0:
         X = X[~dup_mask].reset_index(drop=True)
         y = y[~dup_mask].reset_index(drop=True)
+        if formulas is not None:
+            formulas = formulas[~dup_mask].reset_index(drop=True)
         removed_info["duplicate_rows"] = int(dup_count)
         print(f"[CLEAN] Removed {dup_count} duplicate rows")
     
@@ -97,6 +126,8 @@ def clean_dataset(X, y):
     if inf_count > 0:
         X = X[~inf_mask].reset_index(drop=True)
         y = y[~inf_mask].reset_index(drop=True)
+        if formulas is not None:
+            formulas = formulas[~inf_mask].reset_index(drop=True)
         removed_info["inf_rows"] = int(inf_count)
         print(f"[CLEAN] Removed {inf_count} rows with infinite values")
     
@@ -105,26 +136,32 @@ def clean_dataset(X, y):
           f"{initial_shape[1] - X.shape[1]} features)")
     
     removed_info["final_shape"] = X.shape
-    return X, y, removed_info
+    return X, y, formulas, removed_info
 
 
-def create_splits(X, y, test_size=0.15, val_size=0.15, random_state=42):
+def create_splits(X, y, formulas=None, test_size=0.15, val_size=0.15, random_state=42):
     """
     Create stratified train/validation/test splits.
     
     Stratification is done by binning Tc into 10 quantile groups to ensure
     each split has similar distribution of critical temperatures.
+    Formulas (if provided) are split in parallel.
     
     Returns:
-        dict: {"train": (X, y), "val": (X, y), "test": (X, y)}
+        tuple: (splits_dict, formula_splits_dict_or_None)
+          splits_dict: {"train": (X, y), "val": (X, y), "test": (X, y)}
+          formula_splits: {"train": Series, "val": Series, "test": Series} or None
     """
     # Create Tc bins for stratification
     y_flat = y.values.ravel()
     tc_bins = pd.qcut(y_flat, q=10, labels=False, duplicates="drop")
     
+    # Build an index array to track formulas
+    indices = np.arange(len(X))
+    
     # First split: train+val vs test
-    X_temp, X_test, y_temp, y_test, bins_temp, _ = train_test_split(
-        X, y, tc_bins,
+    X_temp, X_test, y_temp, y_test, idx_temp, idx_test = train_test_split(
+        X, y, indices,
         test_size=test_size,
         random_state=random_state,
         stratify=tc_bins
@@ -133,8 +170,8 @@ def create_splits(X, y, test_size=0.15, val_size=0.15, random_state=42):
     # Second split: train vs val
     val_fraction = val_size / (1 - test_size)
     tc_bins_temp = pd.qcut(y_temp.values.ravel(), q=10, labels=False, duplicates="drop")
-    X_train, X_val, y_train, y_val = train_test_split(
-        X_temp, y_temp,
+    X_train, X_val, y_train, y_val, idx_train, idx_val = train_test_split(
+        X_temp, y_temp, idx_temp,
         test_size=val_fraction,
         random_state=random_state,
         stratify=tc_bins_temp
@@ -146,13 +183,21 @@ def create_splits(X, y, test_size=0.15, val_size=0.15, random_state=42):
         "test": (X_test.reset_index(drop=True), y_test.reset_index(drop=True)),
     }
     
+    formula_splits = None
+    if formulas is not None:
+        formula_splits = {
+            "train": formulas.iloc[idx_train].reset_index(drop=True),
+            "val": formulas.iloc[idx_val].reset_index(drop=True),
+            "test": formulas.iloc[idx_test].reset_index(drop=True),
+        }
+    
     print(f"\n[SPLIT] Dataset splits (stratified by Tc quantiles):")
     for name, (sx, sy) in splits.items():
         print(f"  {name:5s}: {sx.shape[0]:6d} samples | "
               f"Tc range [{sy.values.min():.1f}, {sy.values.max():.1f}] K | "
               f"Mean Tc = {sy.values.mean():.1f} K")
     
-    return splits
+    return splits, formula_splits
 
 
 def load_and_prepare(cache_dir="data"):
@@ -161,14 +206,16 @@ def load_and_prepare(cache_dir="data"):
     
     Returns:
         tuple: (splits_dict, feature_names, dataset_info)
+        dataset_info includes 'formula_splits' if unique_m.csv is available.
     """
     print("=" * 70)
     print("  TRANSMON QUBIT MATERIALS SCREENING — DATA LOADING")
     print("=" * 70)
     
     X, y, feature_names = download_dataset(cache_dir)
-    X, y, removed_info = clean_dataset(X, y)
-    splits = create_splits(X, y)
+    formulas = load_formulas(cache_dir)
+    X, y, formulas, removed_info = clean_dataset(X, y, formulas)
+    splits, formula_splits = create_splits(X, y, formulas)
     
     dataset_info = {
         "total_samples": X.shape[0],
@@ -177,9 +224,13 @@ def load_and_prepare(cache_dir="data"):
         "tc_range": (float(y.values.min()), float(y.values.max())),
         "tc_mean": float(y.values.mean()),
         "cleaning_info": removed_info,
+        "formula_splits": formula_splits,
     }
     
-    print(f"\n[DONE] Data ready. {dataset_info['total_samples']} materials loaded.")
+    if formula_splits is not None:
+        print(f"\n[DONE] Data ready. {dataset_info['total_samples']} materials with formulas loaded.")
+    else:
+        print(f"\n[DONE] Data ready. {dataset_info['total_samples']} materials loaded (no formulas).")
     print("=" * 70)
     
     return splits, list(X.columns), dataset_info

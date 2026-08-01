@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transmon Qubit Materials Screening — ML Dashboard</title>
-    <meta name="description" content="Interactive ML-powered materials screening dashboard for transmon qubit coherence enhancement. Visualize model performance, feature importance, and candidate material rankings.">
+    <title>Transmon Qubit Materials Screening — Results Dashboard</title>
+    <meta name="description" content="Interactive results dashboard for the Stacked Generalization Pipeline (RF + NN → XGBoost Judge) for transmon qubit materials screening.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -17,9 +17,9 @@
         <div class="hero-bg-grid"></div>
         <div class="hero-glow"></div>
         <div class="container">
-            <div class="hero-badge">ML-Powered Research</div>
+            <div class="hero-badge">V3 — Stacked Generalization</div>
             <h1>Transmon Qubit<br><span class="gradient-text">Materials Screening</span></h1>
-            <p class="hero-subtitle">Data-driven discovery of materials for enhanced quantum coherence.<br>21,263 superconductors analyzed across 4 decoherence loss channels.</p>
+            <p class="hero-subtitle">Data-driven discovery of superconducting materials for enhanced quantum coherence.<br>RF + NN → XGBoost Judge architecture across 5 decoherence loss channels.</p>
             <div class="hero-stats" id="heroStats">
                 <div class="stat-card glass">
                     <span class="stat-value" id="statMaterials">—</span>
@@ -27,11 +27,11 @@
                 </div>
                 <div class="stat-card glass">
                     <span class="stat-value" id="statR2">—</span>
-                    <span class="stat-label">Best Model R²</span>
+                    <span class="stat-label">Test R²</span>
                 </div>
                 <div class="stat-card glass">
-                    <span class="stat-value" id="statBest">—</span>
-                    <span class="stat-label">Best Model</span>
+                    <span class="stat-value" id="statLeakage">—</span>
+                    <span class="stat-label">Leakage Risk</span>
                 </div>
                 <div class="stat-card glass">
                     <span class="stat-value" id="statTopTc">—</span>
@@ -41,49 +41,138 @@
         </div>
     </header>
 
-    <!-- ═══════════════ MODEL COMPARISON ═══════════════ -->
-    <section id="models" class="section">
+    <!-- ═══════════════ PIPELINE ARCHITECTURE ═══════════════ -->
+    <section id="architecture" class="section section-alt">
         <div class="container">
-            <h2 class="section-title">Model Performance <span class="gradient-text">Comparison</span></h2>
-            <p class="section-desc">Three architectures trained and cross-validated on the UCI Superconductivity Dataset.</p>
-            
-            <div class="model-cards" id="modelCards">
-                <!-- Populated by JS -->
-            </div>
-            
-            <div class="chart-row">
-                <div class="chart-container glass">
-                    <h3>Test Set Metrics</h3>
-                    <canvas id="chartModelComparison"></canvas>
+            <h2 class="section-title">Pipeline <span class="gradient-text">Architecture</span></h2>
+            <p class="section-desc">Three-stage stacked generalization with out-of-fold predictions to prevent data leakage.</p>
+            <div class="pipeline-flow">
+                <div class="pipeline-stage glass" id="stageRF">
+                    <div class="stage-badge stage-1">Stage 1</div>
+                    <h3>Random Forest</h3>
+                    <p class="stage-role">Feature extractor — scalar Tc prediction</p>
+                    <div class="stage-metric">
+                        <span class="metric-label">OOF R²</span>
+                        <span class="metric-value" id="rfR2">—</span>
+                    </div>
                 </div>
-                <div class="chart-container glass">
-                    <h3>Predicted vs Actual Tc</h3>
-                    <canvas id="chartScatter"></canvas>
+                <div class="pipeline-arrow">→</div>
+                <div class="pipeline-stage glass" id="stageMeta">
+                    <div class="stage-badge stage-meta">Meta-Fusion</div>
+                    <h3>Feature Matrix</h3>
+                    <p class="stage-role" id="metaDim">149 + 1 + 32 = 182 features</p>
+                </div>
+                <div class="pipeline-arrow">→</div>
+                <div class="pipeline-stage glass" id="stageJudge">
+                    <div class="stage-badge stage-3">Stage 3</div>
+                    <h3>XGBoost Judge</h3>
+                    <p class="stage-role">Final predictor</p>
+                    <div class="stage-metric">
+                        <span class="metric-label">Test R²</span>
+                        <span class="metric-value" id="judgeR2">—</span>
+                    </div>
+                </div>
+            </div>
+            <div class="pipeline-flow" style="margin-top: 12px;">
+                <div class="pipeline-stage glass" id="stageNN">
+                    <div class="stage-badge stage-1">Stage 1</div>
+                    <h3>Neural Network</h3>
+                    <p class="stage-role">Feature extractor — 32-dim embedding</p>
+                    <div class="stage-metric">
+                        <span class="metric-label">OOF R²</span>
+                        <span class="metric-value" id="nnR2">—</span>
+                    </div>
+                </div>
+                <div class="pipeline-arrow" style="visibility: hidden;">→</div>
+                <div class="pipeline-stage glass" id="stageLeakage">
+                    <div class="stage-badge stage-diag">Diagnostic</div>
+                    <h3>Leakage Check</h3>
+                    <p class="stage-role">Train–Val gap analysis</p>
+                    <div class="stage-metric">
+                        <span class="metric-label">Gap</span>
+                        <span class="metric-value" id="leakGap">—</span>
+                    </div>
+                </div>
+                <div class="pipeline-arrow" style="visibility: hidden;">→</div>
+                <div class="pipeline-stage glass" id="stageError">
+                    <div class="stage-badge stage-3">Errors</div>
+                    <h3>Test Metrics</h3>
+                    <p class="stage-role">Final evaluation</p>
+                    <div class="stage-metric">
+                        <span class="metric-label">MAE / RMSE</span>
+                        <span class="metric-value" id="testErrors">—</span>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- ═══════════════ FEATURE IMPORTANCE ═══════════════ -->
-    <section id="features" class="section section-alt">
+    <!-- ═══════════════ RESULT GRAPHS ═══════════════ -->
+    <section id="graphs" class="section">
         <div class="container">
-            <h2 class="section-title">Feature <span class="gradient-text">Importance</span></h2>
-            <p class="section-desc">Which material properties matter most for predicting qubit suitability?</p>
-            
-            <div class="feature-controls">
-                <button class="btn-model active" data-model="XGBoost" id="btnXGB">XGBoost</button>
-                <button class="btn-model" data-model="RandomForest" id="btnRF">Random Forest</button>
-                <button class="btn-model" data-model="NeuralNetwork" id="btnNN">Neural Network</button>
+            <h2 class="section-title">Result <span class="gradient-text">Visualizations</span></h2>
+            <p class="section-desc">Publication-quality figures generated from the pipeline output.</p>
+
+            <div class="graph-grid">
+                <div class="graph-card glass">
+                    <h3>Model Performance Comparison</h3>
+                    <img src="../results/plots/fig1_model_comparison.png" alt="Model comparison across pipeline stages" loading="lazy" id="imgModelComp">
+                </div>
+                <div class="graph-card glass">
+                    <h3>Predicted vs Actual Tc</h3>
+                    <img src="../results/plots/fig6_predicted_vs_actual.png" alt="Predicted vs actual critical temperature scatter" loading="lazy" id="imgPredVsActual">
+                </div>
+                <div class="graph-card glass">
+                    <h3>Top 20 Feature Importances</h3>
+                    <img src="../results/plots/fig2_feature_importance.png" alt="Feature importance bar chart" loading="lazy" id="imgFeatureImp">
+                </div>
+                <div class="graph-card glass">
+                    <h3>Qubit Suitability Score Distribution</h3>
+                    <img src="../results/plots/fig3_score_distribution.png" alt="Score distribution and scatter" loading="lazy" id="imgScoreDist">
+                </div>
+                <div class="graph-card glass">
+                    <h3>Top 5 Candidate Radar Profiles</h3>
+                    <img src="../results/plots/fig4_candidate_radar.png" alt="Radar chart of top 5 candidates" loading="lazy" id="imgRadar">
+                </div>
+                <div class="graph-card glass">
+                    <h3>Loss Channel Breakdown</h3>
+                    <img src="../results/plots/fig5_channel_breakdown.png" alt="Channel contribution and box plot" loading="lazy" id="imgChannel">
+                </div>
             </div>
-            
+
+            <div class="graph-card glass full-width">
+                <h3>Pipeline Architecture Summary</h3>
+                <img src="../results/plots/fig7_pipeline_architecture.png" alt="Pipeline architecture diagram" loading="lazy" id="imgArch">
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════ INTERACTIVE CHARTS ═══════════════ -->
+    <section id="interactive" class="section section-alt">
+        <div class="container">
+            <h2 class="section-title">Interactive <span class="gradient-text">Analysis</span></h2>
+            <p class="section-desc">Live charts rendered from the pipeline JSON data.</p>
+
             <div class="chart-row">
-                <div class="chart-container glass wide">
-                    <h3 id="featureChartTitle">Top Features — XGBoost</h3>
-                    <canvas id="chartFeatures"></canvas>
+                <div class="chart-container glass">
+                    <h3>Stage-by-Stage R² Comparison</h3>
+                    <canvas id="chartR2"></canvas>
                 </div>
                 <div class="chart-container glass">
-                    <h3>Loss Channel Breakdown</h3>
-                    <canvas id="chartChannels"></canvas>
+                    <h3>Error Metrics (Train / Val / Test)</h3>
+                    <canvas id="chartErrors"></canvas>
+                </div>
+            </div>
+            <div class="chart-row">
+                <div class="chart-container glass chart-tall">
+                    <h3>Top 15 Feature Importances</h3>
+                    <div style="position: relative; height: 420px;">
+                        <canvas id="chartFeatures"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container glass">
+                    <h3>Top 10 Channel Score Profile</h3>
+                    <canvas id="chartChannelRadar"></canvas>
                 </div>
             </div>
         </div>
@@ -93,24 +182,25 @@
     <section id="ranking" class="section">
         <div class="container">
             <h2 class="section-title">Candidate <span class="gradient-text">Rankings</span></h2>
-            <p class="section-desc">Materials ranked by composite Qubit Suitability Score across all decoherence channels.</p>
-            
+            <p class="section-desc">Top 50 materials ranked by composite Qubit Suitability Score across all decoherence channels.</p>
+
             <div class="table-controls">
-                <input type="text" id="searchInput" placeholder="Search candidates..." class="search-input">
+                <input type="text" id="searchInput" placeholder="Search by rank, score, Tc..." class="search-input">
                 <select id="sortSelect" class="sort-select">
                     <option value="rank">Sort by Rank</option>
                     <option value="qubit_suitability_score">Sort by Score</option>
-                    <option value="predicted_Tc_K">Sort by Tc</option>
+                    <option value="predicted_Tc_K">Sort by Predicted Tc</option>
+                    <option value="actual_Tc_K">Sort by Actual Tc</option>
                 </select>
             </div>
-            
+
             <div class="table-wrapper glass">
                 <table id="rankingTable">
                     <thead>
                         <tr>
                             <th>Rank</th>
                             <th>Score</th>
-                            <th>Predicted Tc (K)</th>
+                            <th>Pred Tc (K)</th>
                             <th>Actual Tc (K)</th>
                             <th>SM/MA</th>
                             <th>JTB</th>
@@ -134,22 +224,22 @@
                 <div class="method-card glass">
                     <div class="method-icon">📊</div>
                     <h3>Data Source</h3>
-                    <p>UCI Superconductivity Dataset — 21,263 materials with 81 computed features including atomic mass, density, electron affinity, thermal conductivity, and valence statistics.</p>
+                    <p>UCI Superconductivity Dataset — 21,197 cleaned materials with 81 computed features including atomic mass, density, electron affinity, thermal conductivity, and valence statistics.</p>
                 </div>
                 <div class="method-card glass">
                     <div class="method-icon">⚙️</div>
                     <h3>Feature Engineering</h3>
-                    <p>6 physics-informed proxy features mapped to the 4 TLS decoherence channels: oxide formation tendency (SM/MA), crystallinity score (JTB), dielectric loss proxy, surface stability (SA), and cryogenic compatibility.</p>
+                    <p>149 total features: 81 original UCI + 7 matminer composition features + 61 physics-informed (transmon loss channels, BCS proxies, pairwise interactions, statistical aggregations).</p>
                 </div>
                 <div class="method-card glass">
                     <div class="method-icon">🧠</div>
-                    <h3>ML Models</h3>
-                    <p>Random Forest (500 trees), XGBoost (1000 estimators), and PyTorch Neural Network (256→128→64→32→1) with BatchNorm, Dropout, and cosine annealing. 5-fold cross-validation.</p>
+                    <h3>Stacking Architecture</h3>
+                    <p>Stage 1: Random Forest (500 trees) + Deep Residual Neural Network (512→256→128→32→1 with BatchNorm + target scaling). Stage 3: XGBoost Judge trained on 182-dim meta-fusion matrix.</p>
                 </div>
                 <div class="method-card glass">
                     <div class="method-icon">🎯</div>
-                    <h3>Scoring</h3>
-                    <p>Composite Qubit Suitability Score: weighted by loss channel contribution — SM/MA (30%), JTB (20%), Tc feasibility (20%), SA (10%), TLS coupling (10%), cryogenic (10%).</p>
+                    <h3>Qubit Scoring</h3>
+                    <p>Composite score from 5 decoherence channels: Substrate-Metal/Metal-Air (SM/MA), Josephson Tunnel Barrier (JTB), Substrate-Air (SA), TLS defect density, and Cryogenic compatibility.</p>
                 </div>
             </div>
         </div>
@@ -158,7 +248,7 @@
     <!-- ═══════════════ FOOTER ═══════════════ -->
     <footer>
         <div class="container">
-            <p>Transmon Qubit Materials Screening — ML Research Pipeline</p>
+            <p>Transmon Qubit Materials Screening — V3 Stacked Generalization Pipeline</p>
             <p class="footer-sub">Built for quantum coherence engineering research. Data: UCI ML Repository (ID: 464).</p>
         </div>
     </footer>

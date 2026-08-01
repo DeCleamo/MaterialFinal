@@ -96,8 +96,16 @@ def compute_qubit_suitability_score(X_eng, y_pred, feature_info):
     return scores
 
 
-def rank_materials(results, splits, feature_info, output_dir="results"):
-    """Rank all materials using the best model's predictions."""
+def rank_materials(results, splits, feature_info, formula_splits=None, output_dir="results"):
+    """Rank all materials using the best model's predictions.
+    
+    Args:
+        results: dict of model results {name: {"model": ..., "metrics": ...}}
+        splits: dict of data splits {"train": (X, y), ...}
+        feature_info: dict from feature engineering
+        formula_splits: dict of formula Series per split, or None
+        output_dir: where to save rankings
+    """
     print("\n" + "=" * 70)
     print("  MATERIAL RANKING — QUBIT SUITABILITY SCORING")
     print("=" * 70)
@@ -116,6 +124,14 @@ def rank_materials(results, splits, feature_info, output_dir="results"):
     y_pred = best_model.predict(all_X)
     y_actual = all_y.values.ravel()
     
+    # Combine formulas if available
+    all_formulas = None
+    if formula_splits is not None:
+        all_formulas = pd.concat(
+            [formula_splits["train"], formula_splits["val"], formula_splits["test"]],
+            axis=0
+        ).reset_index(drop=True)
+    
     # Compute suitability scores
     scores = compute_qubit_suitability_score(all_X, y_pred, feature_info)
     
@@ -125,22 +141,43 @@ def rank_materials(results, splits, feature_info, output_dir="results"):
     ranking["actual_Tc_K"] = y_actual
     ranking["material_index"] = range(len(ranking))
     
+    # Add chemical formulas
+    if all_formulas is not None:
+        ranking["formula"] = all_formulas.values
+    
     # Sort by suitability
     ranking = ranking.sort_values("qubit_suitability_score", ascending=False).reset_index(drop=True)
     ranking["rank"] = range(1, len(ranking) + 1)
     
+    # Reorder columns to put rank and formula (material name) first
+    cols = ranking.columns.tolist()
+    front_cols = ["rank"]
+    if "formula" in cols:
+        front_cols.append("formula")
+    front_cols.extend(["qubit_suitability_score", "predicted_Tc_K", "actual_Tc_K"])
+    remaining = [c for c in cols if c not in front_cols]
+    ranking = ranking[front_cols + remaining]
+    
     # Top 50
     top50 = ranking.head(50)
     print(f"\n  TOP 20 CANDIDATE MATERIALS:")
-    print(f"  {'Rank':<6} {'Score':<8} {'Pred Tc':<10} {'Actual Tc':<10} {'SM/MA':<8} {'JTB':<8} {'SA':<8}")
-    print(f"  {'─'*60}")
-    for _, row in top50.head(20).iterrows():
-        sm = f"{row.get('sm_ma_score', 0):.3f}"
-        jtb = f"{row.get('jtb_score', 0):.3f}"
-        sa = f"{row.get('sa_score', 0):.3f}"
-        print(f"  {int(row['rank']):<6} {row['qubit_suitability_score']:.4f}  "
-              f"{row['predicted_Tc_K']:>8.1f}K  {row['actual_Tc_K']:>8.1f}K  "
-              f"{sm:<8} {jtb:<8} {sa:<8}")
+    if "formula" in top50.columns:
+        print(f"  {'Rank':<6} {'Formula':<30} {'Score':<8} {'Pred Tc':<10} {'Actual Tc':<10}")
+        print(f"  {'─'*70}")
+        for _, row in top50.head(20).iterrows():
+            formula = row.get('formula', f'Material #{int(row["material_index"])}')
+            print(f"  {int(row['rank']):<6} {str(formula):<30} {row['qubit_suitability_score']:.4f}  "
+                  f"{row['predicted_Tc_K']:>8.1f}K  {row['actual_Tc_K']:>8.1f}K")
+    else:
+        print(f"  {'Rank':<6} {'Score':<8} {'Pred Tc':<10} {'Actual Tc':<10} {'SM/MA':<8} {'JTB':<8} {'SA':<8}")
+        print(f"  {'─'*60}")
+        for _, row in top50.head(20).iterrows():
+            sm = f"{row.get('sm_ma_score', 0):.3f}"
+            jtb = f"{row.get('jtb_score', 0):.3f}"
+            sa = f"{row.get('sa_score', 0):.3f}"
+            print(f"  {int(row['rank']):<6} {row['qubit_suitability_score']:.4f}  "
+                  f"{row['predicted_Tc_K']:>8.1f}K  {row['actual_Tc_K']:>8.1f}K  "
+                  f"{sm:<8} {jtb:<8} {sa:<8}")
     
     # Save rankings
     top50_path = os.path.join(output_dir, "rankings", "top50_candidates.csv")
@@ -173,6 +210,88 @@ def rank_materials(results, splits, feature_info, output_dir="results"):
     print(f"\n[DONE] Rankings saved:")
     print(f"  Top 50: {top50_path}")
     print(f"  Full:   {full_path}")
+    
+    # ── Validate against known qubit materials ──
+    if "formula" in ranking.columns:
+        validate_known_materials(ranking)
+    
     print("=" * 70)
     
     return ranking, scores, stats
+
+
+def validate_known_materials(ranking):
+    """
+    Validate the ranking against known qubit-relevant materials.
+    
+    Searches for Nb, Al, Ta, TiN, V₃Si, Nb₃Sn in the ranking and reports
+    their rank, score, and percentile. If Ta and Nb rank in the top 5-10%,
+    the scoring formula is validated.
+    """
+    print(f"\n  ┌─── VALIDATION: KNOWN QUBIT MATERIALS ──────────┐")
+    
+    total = len(ranking)
+    
+    # Materials to search for with regex patterns and descriptions
+    targets = [
+        ("Nb (pure)",       r"^Nb1$",       "IBM/Google standard junction+resonator"),
+        ("Al (pure)",       r"^Al1$",       "Universal junction barrier (AlOx)"),
+        ("Ta (pure)",       r"^Ta1$",       "Emerging — 1ms T1 achieved (2025)"),
+        ("TiN",             r"^Ti1N1$",     "NIST/Google resonator material"),
+        ("Nb₃Sn",           r"^Nb3Sn",     "A15 superconductor"),
+        ("V₃Si",            r"^V3Si",      "A15 superconductor candidate"),
+    ]
+    
+    validation_results = []
+    
+    print(f"  │{'':50s}│")
+    print(f"  │  {'Material':<12} {'Rank':>6} {'/ Total':>8} {'Pctile':>8} {'Score':>8} {'Tc(K)':>8}  │")
+    print(f"  │  {'─'*46}  │")
+    
+    for name, pattern, role in targets:
+        matches = ranking[ranking["formula"].str.contains(pattern, regex=True, na=False)]
+        if len(matches) == 0:
+            print(f"  │  {name:<12} {'NOT FOUND':>30}            │")
+            validation_results.append({"material": name, "found": False})
+            continue
+        
+        # Take the best-scoring match
+        best = matches.iloc[0]  # Already sorted by score descending
+        rank = int(best["rank"])
+        percentile = (1 - rank / total) * 100
+        score = best["qubit_suitability_score"]
+        tc = best["predicted_Tc_K"]
+        
+        marker = "✓" if percentile >= 90 else "~" if percentile >= 70 else "✗"
+        print(f"  │  {name:<12} {rank:>6} {f'/ {total}':>8} {percentile:>7.1f}% {score:>8.4f} {tc:>7.1f}  {marker} │")
+        
+        validation_results.append({
+            "material": name,
+            "found": True,
+            "formula": best["formula"],
+            "rank": rank,
+            "percentile": percentile,
+            "score": float(score),
+            "predicted_tc": float(tc),
+            "role": role,
+        })
+    
+    print(f"  │{'':50s}│")
+    
+    # Summary verdict
+    found = [v for v in validation_results if v.get("found")]
+    top_10_pct = [v for v in found if v.get("percentile", 0) >= 90]
+    
+    if len(top_10_pct) >= 2:
+        print(f"  │  ✓ VALIDATED: {len(top_10_pct)}/{len(found)} known materials    │")
+        print(f"  │    rank in top 10% — scoring formula works!     │")
+    elif len(top_10_pct) >= 1:
+        print(f"  │  ~ PARTIAL: {len(top_10_pct)}/{len(found)} in top 10%            │")
+        print(f"  │    Consider tuning scoring weights.              │")
+    else:
+        print(f"  │  ✗ NOT VALIDATED: 0/{len(found)} in top 10%          │")
+        print(f"  │    Scoring weights need debugging.               │")
+    
+    print(f"  └────────────────────────────────────────────────┘")
+    
+    return validation_results

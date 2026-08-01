@@ -1,27 +1,41 @@
 {
-  "pipeline_version": "3.0-stacking",
-  "architecture": "RF + NN \u2192 XGBoost Judge",
-  "elapsed_seconds": 882.4417409896851,
+  "pipeline_version": "3.1-stacking-fixed",
+  "architecture": "RF + NN \u2192 XGBoost/Ridge Judge (33-feature meta-matrix)",
+  "elapsed_seconds": 542.5436320304871,
   "total_materials": 21197,
   "feature_counts": {
     "original": 81,
-    "matminer": 7,
-    "engineered": 61,
-    "total_input": 149,
-    "meta_matrix": 182
+    "engineered": 23,
+    "total_input": 104,
+    "meta_matrix": 33
   },
-  "stage1_rf_oof_r2": 0.9159841586824284,
-  "stage1_nn_oof_r2": 0.9050140220851395,
-  "stage3_val_r2": 0.8794643955552263,
-  "test_r2": 0.8758265132772897,
-  "test_mae": 8.254892082710207,
-  "test_rmse": 12.0313916531649,
+  "stage1_rf_oof_r2": 0.9163018780173882,
+  "stage1_nn_oof_r2": 0.9017249452612186,
+  "stage2_xgb_val_r2": 0.8872739508112388,
+  "stage2_ridge_val_r2": 0.9128068800644857,
+  "test_metrics": {
+    "XGBoost_Judge": {
+      "test_r2": 0.8785184271905475,
+      "test_mae": 8.64478291996722,
+      "test_rmse": 11.900264914985433
+    },
+    "Ridge_Judge": {
+      "test_r2": 0.9052963949400519,
+      "test_mae": 6.8948529189033065,
+      "test_rmse": 10.507143948865036
+    },
+    "RF_Alone": {
+      "test_r2": 0.9080453827619026,
+      "test_mae": 6.105249399310446,
+      "test_rmse": 10.35352405619148
+    }
+  },
+  "best_model": "RF_Alone",
   "leakage_diagnostic": {
-    "direct_train_r2": 0.9211606895317828,
-    "val_r2": 0.8794643955552263,
-    "train_val_gap": 0.0416962939765565,
-    "rf_oof_r2": 0.9159841586824284,
-    "nn_oof_r2": 0.9050140220851395,
-    "leakage_risk": "LOW"
+    "train_r2_judge": 0.9367710341099034,
+    "oof_r2_rf": 0.9163018780173882,
+    "gap": 0.020469156092515206,
+    "leakage_risk": "LOW",
+    "meta_matrix_dim": 33
   }
 }

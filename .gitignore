@@ -1,26 +1,31 @@
+# Python
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-share/python-wheels/
+*.pyc
+*.pyo
 *.egg-info/
-.installed.cfg
-*.egg
+.eggs/
+dist/
+build/
 
-# Results and data (optional, but good to ignore large data files if any)
-# I won't ignore the results directory so you can push your plots to the repo.
+# Data (large CSV files — users should download from UCI)
+data/train.csv
+data/unique_m.csv
+data/scaler.pkl
+
+# Large model files
 results/models/*.pkl
+results/models/*.pt
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Virtual environments
+venv/
+.env/

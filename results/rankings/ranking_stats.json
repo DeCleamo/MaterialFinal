@@ -1,10 +1,10 @@
 {
   "total_materials": 21197,
-  "best_model": "XGBoost_Judge",
-  "score_mean": 0.3820868418040925,
-  "score_std": 0.061971326275915624,
-  "score_max": 0.6512588656920031,
-  "score_min": 0.14915154390464896,
-  "top10_avg_tc": 11.250051498413086,
-  "top10_avg_score": 0.6446640508282993
+  "best_model": "RF_Alone",
+  "score_mean": 0.3743327008324725,
+  "score_std": 0.06120146546496139,
+  "score_max": 0.6387151529506309,
+  "score_min": 0.1417012558314735,
+  "top10_avg_tc": 8.441926002502441,
+  "top10_avg_score": 0.6334980455271952
 }

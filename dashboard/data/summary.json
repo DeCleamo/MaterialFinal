@@ -1,9 +1,0 @@
-{
-  "total_materials": 21197,
-  "best_model": "XGBoost_Judge",
-  "best_r2": 0.8794643955552263,
-  "top_score": 0.6512588656920031,
-  "top10_avg_tc": 11.250051498413086,
-  "pipeline_version": "3.0-stacking",
-  "architecture": "RF + NN \u2192 XGBoost Judge"
-}
