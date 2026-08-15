@@ -14,13 +14,7 @@ print("Loading data...")
 splits, feature_names, dataset_info = load_and_prepare()
 
 print("Engineering features...")
-# Skip matminer for speed
-from src.matminer_features import compute_manual_composition_features
-mm_dict = {}
-for name, (X, y) in splits.items():
-    mm_dict[name] = compute_manual_composition_features(X)
-
-eng_splits, scaler, feature_info = engineer_splits(splits, matminer_features_dict=mm_dict)
+eng_splits, scaler, feature_info = engineer_splits(splits)
 
 X_train, y_train = eng_splits["train"]
 X_val, y_val = eng_splits["val"]
