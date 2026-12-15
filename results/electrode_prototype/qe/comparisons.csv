@@ -1,0 +1,16 @@
+stage,candidate,reference,reference_runs,candidate_minus_reference_meV_atom
+relax,Ti4NbN5,4 TiN + rocksalt NbN,4 x TiN.relax + 1 x NbN.relax,11.8619
+relax,Ti4NbN5,4 TiN + hexagonal NbN,4 x TiN.relax + 1 x hexNbN.relax,52.4599
+relax,Ti4NbN5,3 TiN + trigonal TiNbN2,3 x TiN.relax + 1 x TiNbN2.relax,27.2402
+dense,Ti4NbN5,4 TiN + rocksalt NbN,4 x TiN.dense + 1 x NbN.dense,9.7225
+dense,Ti4NbN5,4 TiN + hexagonal NbN,4 x TiN.dense + 1 x hexNbN.dense,44.028
+dense,Ti4NbN5,3 TiN + trigonal TiNbN2,3 x TiN.dense + 1 x TiNbN2.dense,15.4423
+fine,Ti4NbN5,4 TiN + rocksalt NbN,4 x TiN.fine + 1 x NbN.fine,-1.7822
+fine,Ti4NbN5,4 TiN + hexagonal NbN,4 x TiN.fine + 1 x hexNbN.fine,33.3649
+fine,Ti4NbN5,3 TiN + trigonal TiNbN2,3 x TiN.fine + 1 x TiNbN2.fine,3.7364
+refine,Ti4NbN5,4 TiN + rocksalt NbN,4 x TiN.refine + 1 x NbN.refine,0.9624
+refine,Ti4NbN5,4 TiN + hexagonal NbN,4 x TiN.refine + 1 x hexNbN.refine,35.2665
+refine,Ti4NbN5,3 TiN + trigonal TiNbN2,3 x TiN.refine + 1 x TiNbN2.dense,6.6792
+check,Ti4NbN5,4 TiN + rocksalt NbN,4 x TiN.check + 1 x NbN.check,-6.7225
+check,Ti4NbN5,4 TiN + hexagonal NbN,4 x TiN.check + 1 x hexNbN.check,28.4262
+check,Ti4NbN5,3 TiN + trigonal TiNbN2,3 x TiN.check + 1 x TiNbN2.fine,-1.2038

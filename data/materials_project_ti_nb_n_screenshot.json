@@ -1,0 +1,37 @@
+{
+  "source": {
+    "url": "https://next-gen.materialsproject.org/materials",
+    "query": "Ti-Nb-N",
+    "method": "Transcribed from the user-provided Materials Explorer screenshots",
+    "limitations": "Only the displayed ternary results are included. The binary subsystems and formation energies are outside this snapshot."
+  },
+  "data": [
+    {
+      "material_id": "mp-1216799",
+      "composition_reduced": {"Ti": 1, "Nb": 1, "N": 2},
+      "crystal_system": "Trigonal",
+      "space_group": "R-3m",
+      "sites": 4,
+      "energy_above_hull": 0.086,
+      "band_gap": 0.000
+    },
+    {
+      "material_id": "mp-35869",
+      "composition_reduced": {"Ti": 1, "Nb": 1, "N": 2},
+      "crystal_system": "Tetragonal",
+      "space_group": "I4_1/amd",
+      "sites": 8,
+      "energy_above_hull": 0.094,
+      "band_gap": 0.000
+    },
+    {
+      "material_id": "mp-1216732",
+      "composition_reduced": {"Ti": 1, "Nb": 1, "N": 2},
+      "crystal_system": "Tetragonal",
+      "space_group": "P4/mmm",
+      "sites": 4,
+      "energy_above_hull": 0.110,
+      "band_gap": 0.000
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "method": "CP2K 2025.1 PBE fixed-geometry calculation",
+  "atoms_per_cell": 10,
+  "rocksalt_starting_lattice_parameter_angstrom": 4.24,
+  "kpoint_mesh": [
+    2,
+    2,
+    2
+  ],
+  "grid_cutoff_ry": 400,
+  "scf_tolerance": 1e-06,
+  "electronic_smearing_temperature_kelvin": 300,
+  "runs": {
+    "mixed": {
+      "formula": "Ti4NbN5",
+      "input": "Ti4NbN5.inp",
+      "output": "Ti4NbN5.out",
+      "scf_steps": 17,
+      "energy_hartree_per_cell": -339.223059306418
+    },
+    "titanium_nitride": {
+      "formula": "TiN",
+      "input": "TiN.inp",
+      "output": "TiN.out",
+      "scf_steps": 15,
+      "energy_hartree_per_cell": -340.7170881081097
+    },
+    "niobium_nitride": {
+      "formula": "NbN",
+      "input": "NbN.inp",
+      "output": "NbN.out",
+      "scf_steps": 13,
+      "energy_hartree_per_cell": -333.18199306937834
+    }
+  },
+  "reference_energy_hartree_per_cell": -339.2100691003634,
+  "mixed_minus_rocksalt_endpoints_meV_per_atom": -35.34815143663442,
+  "comparison": "E(Ti4NbN5) - 0.8 E(Ti5N5) - 0.2 E(Nb5N5), divided by 10 atoms.",
+  "scope": "One ordered geometry per composition in the same fixed cell. This is a two-endpoint comparison. Relaxation, numerical convergence tests, and comparison with additional phases remain open."
+}

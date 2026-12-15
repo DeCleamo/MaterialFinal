@@ -1,0 +1,23 @@
+&control
+  calculation='scf', prefix='hexNbN', pseudo_dir='../pseudo', outdir='./hexNbN_dense_work', disk_io='low',
+  tstress=.true., tprnfor=.true., etot_conv_thr=1.0d-5, forc_conv_thr=5.0d-4, nstep=60
+/
+&system
+  ibrav=0, nat=2, ntyp=2, ecutwfc=40, ecutrho=320,
+  occupations='smearing', smearing='mv', degauss=0.015
+/
+&electrons
+  conv_thr=1.0d-8, mixing_beta=0.4, electron_maxstep=120
+/
+ATOMIC_SPECIES
+N 14.0067 n_pbe_v1.2.uspp.F.UPF
+Nb 92.90637 nb_pbe_v1.uspp.F.UPF
+CELL_PARAMETERS angstrom
+2.960415448  -0.000000000   0.000000000
+  -1.480207724   2.563794984  -0.000000000
+   0.000000000  -0.000000000   2.880605337
+ATOMIC_POSITIONS crystal
+N -0.0000000000 -0.0000000000 0.0000000000
+Nb 0.3333333333 0.6666666667 0.5000000000
+K_POINTS automatic
+10 10 10 0 0 0

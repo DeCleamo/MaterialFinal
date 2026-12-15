@@ -3,6 +3,9 @@
 > **ML-powered materials discovery for enhanced quantum coherence in transmon qubits.**
 > This pipeline screens **21,197** superconducting materials and identifies candidates that could reduce decoherence and improve qubit lifetimes — validated against real-world qubit materials like Ta, Al, and Nb.
 
+
+[Read the research report](PROJECT_REPORT.md) for the composition-level screening workflow, model validation, candidate proposals and DFT findings.
+
 ---
 
 ## Key Results at a Glance
@@ -244,6 +247,83 @@ Download from [UCI ML Repository (ID: 464)](https://archive.ics.uci.edu/dataset/
 ---
 
 ## 6. Running the Pipeline
+
+### Transmon electrode screening and composition proposals
+
+```bash
+python run_electrode_screening.py --prototype
+python run_electrode_screening.py
+```
+
+Both runs read reported critical temperatures from
+`results/rankings/full_ranking.csv`. The prototype writes three Ti–Nb–N
+proposals to `results/electrode_prototype/`. The full run writes the ranking
+of known compositions and considers substitutions in selected nitride and
+alloy families in `results/electrode_screening/`. Each run saves the
+cross-validation results and an unrelaxed POSCAR for each proposal. The
+POSCAR contains one arrangement of the substituted atoms. Phase stability
+and the physical structure of a film require further evidence.
+
+Use `--input` for another ranking CSV with `formula` and `actual_Tc_K`
+columns. With `--phase-data`, the pipeline can annotate both rankings with
+exact formula-ratio matches from a local Materials Project summary export.
+Supply a JSON array of records or an object with a `data` array. Each
+record needs a `material_id` and a `composition_reduced` or `composition`
+element-count mapping. The optional `energy_above_hull` is in eV per atom
+for the database phase. Matching a formula does not establish that the
+generated POSCAR has that phase or energy.
+
+The default screening margin requires a critical temperature of at least
+0.15 K, ten times the assumed operating temperature of 15 mK. Both values can
+be adjusted through `--operating-temperature` and `--margin-factor`. The ranking
+uses temperature margin status and then compositional similarity to Al, Nb, Ta,
+TiN, or NbN. The similarity is a proxy for chemical proximity. Microwave loss
+and phase stability require independent evidence.
+
+### CP2K calculations for the Ti–Nb–N prototype
+
+```bash
+python prepare_prototype_dft.py
+python prepare_prototype_dft.py --compact --kpoints 2 2 2
+```
+
+The inputs in `results/electrode_prototype/dft/` use PBE with matching CP2K
+basis sets and potentials from `BASIS_MOLOPT_UZH` and `POTENTIAL_UZH`.
+Point `CP2K_DATA_DIR` at the directory containing those files and run
+`cp2k -i Ti0.9Nb0.1N.inp -o Ti0.9Nb0.1N.out` from a calculation directory
+containing the input. The generated inputs are fixed-geometry calculations.
+Pass `--relax --output <directory>` to generate cell-relaxation inputs
+separately. The TiN and NbN inputs use the same starting cell as the mixed
+compositions to define a constrained rocksalt reference. Full phase-stability
+calculations require converged settings, relaxed structures, and additional
+competing phases evaluated on a compatible energy scale.
+
+The second command writes the smallest exact rocksalt cell for the 20% Nb
+proposal, Ti₄NbN₅, alongside 10-atom TiN and NbN references in
+`results/electrode_prototype/dft_compact/`. These three fixed-cell energies
+can be compared against separation into the two constrained rocksalt
+endpoints. For a full hull calculation, also evaluate other competing phases.
+
+### Relaxed Ti₄NbN₅ and competing phases
+
+The [Quantum ESPRESSO study](results/electrode_prototype/qe/README.md)
+tests one ordered 10-atom structure at 20% Nb on the metal sites. It
+compares the energy with mixtures of TiN and two forms of NbN, and with
+TiN plus the trigonal TiNbN₂ phase from the Materials Project search.
+All energies in each comparison use a common method.
+
+```bash
+python compare_prototype_qe.py
+python -m unittest test_prototype_qe
+```
+
+These commands read the saved logs without running DFT. The screening
+script links the final comparisons to proposals with the same
+elemental ratios in `separate_ordering_dft`. This evidence describes a
+different arrangement from the 40-atom POSCAR. It leaves the composition
+ranking and predicted critical temperatures unchanged.
+
+### Original ML pipeline
 
 ```bash
 # Full pipeline (with Neural Network) — ~9 minutes

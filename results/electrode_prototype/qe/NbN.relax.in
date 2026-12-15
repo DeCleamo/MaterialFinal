@@ -1,0 +1,29 @@
+&control
+  calculation='vc-relax', prefix='NbN', pseudo_dir='../pseudo', outdir='./NbN_relax_work', disk_io='low',
+  tstress=.true., tprnfor=.true., etot_conv_thr=1.0d-5, forc_conv_thr=5.0d-4, nstep=60
+/
+&system
+  ibrav=0, nat=2, ntyp=2, ecutwfc=40, ecutrho=320,
+  occupations='smearing', smearing='mv', degauss=0.015
+/
+&electrons
+  conv_thr=1.0d-8, mixing_beta=0.4, electron_maxstep=120
+/
+&ions
+  ion_dynamics='bfgs'
+/
+&cell
+  cell_dynamics='bfgs', press=0.0, press_conv_thr=1.0
+/
+ATOMIC_SPECIES
+N 14.0067 n_pbe_v1.2.uspp.F.UPF
+Nb 92.90637 nb_pbe_v1.uspp.F.UPF
+CELL_PARAMETERS angstrom
+0 2.2075 2.2075
+2.2075 0 2.2075
+2.2075 2.2075 0
+ATOMIC_POSITIONS crystal
+Nb 0 0 0
+N .5 .5 .5
+K_POINTS automatic
+6 6 6 0 0 0

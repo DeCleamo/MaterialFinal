@@ -1,0 +1,32 @@
+&control
+  calculation='scf', prefix='Ti4NbN5', pseudo_dir='../pseudo', outdir='./Ti4NbN5_dense_work', disk_io='low',
+  tstress=.true., tprnfor=.true., etot_conv_thr=1.0d-5, forc_conv_thr=5.0d-4, nstep=60
+/
+&system
+  ibrav=0, nat=10, ntyp=3, ecutwfc=40, ecutrho=320,
+  occupations='smearing', smearing='mv', degauss=0.015
+/
+&electrons
+  conv_thr=1.0d-8, mixing_beta=0.4, electron_maxstep=120
+/
+ATOMIC_SPECIES
+N 14.0067 n_pbe_v1.2.uspp.F.UPF
+Nb 92.90637 nb_pbe_v1.uspp.F.UPF
+Ti 47.867 ti_pbe_v1.4.uspp.F.UPF
+CELL_PARAMETERS angstrom
+2.126513176  -4.253026352  -2.179608087
+  -0.000000000   0.000000000  -4.359216174
+   4.253026352   2.126513176  -2.179608087
+ATOMIC_POSITIONS crystal
+Nb -0.0000000000 0.0000000000 -0.0000000000
+N 0.0000000000 0.5000000000 0.0000000000
+Ti 0.2016544411 0.1993801245 0.3995853100
+N 0.2024995942 0.6942185242 0.4090633574
+Ti 0.3995853100 0.4010345656 0.7983455589
+N 0.4090633574 0.8967181184 0.7975004058
+Ti 0.6004146900 0.5989654344 0.2016544411
+N 0.5909366426 0.1032818816 0.2024995942
+Ti 0.7983455589 0.8006198755 0.6004146900
+N 0.7975004058 0.3057814758 0.5909366426
+K_POINTS automatic
+5 5 5 0 0 0

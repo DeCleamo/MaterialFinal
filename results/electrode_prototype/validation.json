@@ -1,0 +1,72 @@
+{
+  "input": "/workspace/MaterialFinal/results/rankings/full_ranking.csv",
+  "records": 21197,
+  "known_compositions": 15164,
+  "run_scope": "three-composition prototype",
+  "phase_snapshot": "data/materials_project_ti_nb_n_screenshot.json",
+  "proposal_structures": 3,
+  "proposals_absent_from_input_dataset": 3,
+  "proposals_with_tc_estimate": 3,
+  "operating_temperature_K": 0.015,
+  "margin_factor": 10.0,
+  "required_tc_K": 0.15,
+  "reference_compositions": [
+    "Al",
+    "Nb",
+    "Ta",
+    "TiN",
+    "NbN"
+  ],
+  "ranking_rule": "Tc margin status, then reference similarity (1 minus total variation distance). Reference similarity is a chemistry proxy. Tc above the margin adds no score.",
+  "references": "Al, Nb and Ta are electrode references. TiN and NbN are related nitride references. The reference set is a screening choice.",
+  "tc_prediction_rule": "Inverse-distance average of three nearby same-system composition medians. Distances are total variation of atomic fractions.",
+  "maximum_neighbor_distance": 0.08,
+  "minimum_neighbor_count": 3,
+  "validation": "Five-fold cross-validation after exact elemental ratio aggregation; errors are for the supported held-out compositions only.",
+  "overall_cv": {
+    "held_out_compositions": 15164,
+    "predicted_compositions": 8973,
+    "coverage": 0.5917304141387497,
+    "mae_K": 5.6096043028520945,
+    "same_system_median_baseline_mae_K": 9.509618254764293,
+    "p90_absolute_error_K": 14.989667942670074
+  },
+  "nitrogen_containing_cv": {
+    "held_out_compositions": 245,
+    "predicted_compositions": 84,
+    "coverage": 0.34285714285714286,
+    "mae_K": 1.7264890621206272,
+    "same_system_median_baseline_mae_K": 2.2739285714285713,
+    "p90_absolute_error_K": 3.2929414296452633
+  },
+  "proposed_nitride_systems_cv": {
+    "held_out_compositions": 24,
+    "predicted_compositions": 1,
+    "coverage": 0.041666666666666664,
+    "mae_K": 3.6740919455286996,
+    "same_system_median_baseline_mae_K": 0.9199999999999999,
+    "p90_absolute_error_K": 3.6740919455286996
+  },
+  "proposed_alloy_systems_cv": {
+    "held_out_compositions": 83,
+    "predicted_compositions": 38,
+    "coverage": 0.4578313253012048,
+    "mae_K": 0.2505563587724006,
+    "same_system_median_baseline_mae_K": 1.6569736842105263,
+    "p90_absolute_error_K": 0.6926367137355581
+  },
+  "tc_10_K_or_below_cv": {
+    "held_out_compositions": 5740,
+    "predicted_compositions": 2125,
+    "coverage": 0.3702090592334495,
+    "mae_K": 2.324712183080298,
+    "same_system_median_baseline_mae_K": 4.525825223529412,
+    "p90_absolute_error_K": 5.391321671154966
+  },
+  "proposal_error_K": 3.2929414296452633,
+  "proposal_error_basis": "90th percentile of absolute held-out errors for nitrogen-containing compositions",
+  "alloy_proposal_error_K": 0.6926367137355581,
+  "alloy_proposal_error_basis": "90th percentile of absolute held-out errors for proposed alloy systems",
+  "proposal_error_interpretation": "Prediction plus or minus empirical held-out error; no per-formula coverage guarantee.",
+  "evidence_limits": "Microwave loss, film fabrication, phase stability, and application novelty require separate evidence. Formula absence refers only to the input dataset."
+}

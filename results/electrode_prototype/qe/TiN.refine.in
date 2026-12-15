@@ -1,0 +1,30 @@
+&control
+  calculation='vc-relax', prefix='TiN', pseudo_dir='../pseudo', outdir='./TiN_refine_work', disk_io='low',
+  tstress=.true., tprnfor=.true., etot_conv_thr=1.0d-5, forc_conv_thr=5.0d-4, nstep=60
+/
+&system
+  ibrav=0, nat=2, ntyp=2, ecutwfc=40, ecutrho=320,
+  occupations='smearing', smearing='mv', degauss=0.015
+/
+&electrons
+  startingpot='file', startingwfc='file',
+  conv_thr=1.0d-8, mixing_beta=0.4, electron_maxstep=120
+/
+&ions
+  ion_dynamics='bfgs'
+/
+&cell
+  cell_dynamics='bfgs', press=0.0, press_conv_thr=1.0
+/
+ATOMIC_SPECIES
+N 14.0067 n_pbe_v1.2.uspp.F.UPF
+Ti 47.867 ti_pbe_v1.4.uspp.F.UPF
+CELL_PARAMETERS angstrom
+-0.000000000   2.123388014   2.123388014
+   2.123388014  -0.000000000   2.123388014
+   2.123388014   2.123388014  -0.000000000
+ATOMIC_POSITIONS crystal
+Ti -0.0000000000 0.0000000000 0.0000000000
+N 0.5000000000 0.5000000000 0.5000000000
+K_POINTS automatic
+10 10 10 0 0 0
