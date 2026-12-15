@@ -18,7 +18,7 @@ Equivalent ratios and formula reorderings are grouped. The screening table retai
 
 The original pipeline loads the UCI descriptors, adds 23 engineered features to the 81 input descriptors, and uses a 70/15/15 temperature-stratified row split. Its base models are a Random Forest and a neural network. Out-of-fold training produces a 33-column input for the stacking models, consisting of one forest prediction and a 32-dimensional neural network embedding. XGBoost and ridge regression are evaluated as the second-stage models. The pipeline also computes SHAP explanations for the forest and a heuristic suitability score from temperature and composition-derived proxies.
 
-The archived run reports test R² of 0.9080 and MAE of 6.11 K for the standalone forest. Ridge stacking scored 0.9053 and 6.89 K, and XGBoost stacking scored 0.8785 and 8.64 K. These are row-split results. Equivalent formulas can cross that split, so the figures provide limited evidence for prediction on unseen compositions. SHAP describes model behavior, and the suitability proxies have no direct calibration to device loss or coherence. [Original pipeline](run_pipeline.py) · [Architecture and reported evaluation](README.md#3-pipeline-architecture)
+The archived run reports test R² of 0.9080 and MAE of 6.11 K for the standalone forest. Ridge stacking scored 0.9053 and 6.89 K, and XGBoost stacking scored 0.8785 and 8.64 K. These are row-split results. Equivalent formulas can cross that split, so the figures provide limited evidence for prediction on unseen compositions. SHAP describes model behavior, and the suitability proxies have no direct calibration to device loss or coherence. [Original pipeline](run_pipeline.py) · [Archived test evaluation](results/test_evaluation.json)
 
 ### Composition-level predictor and decision rule
 
@@ -83,4 +83,4 @@ python compare_prototype_qe.py
 python -m unittest test_prototype_qe
 ```
 
-To rerun the original supervised pipeline or the electronic structure calculations, see the setup instructions and inputs. The commands above can reproduce the DFT comparisons from the archived logs without a Quantum ESPRESSO installation. [Project setup](README.md#5-setup--installation) · [Quantum ESPRESSO reproduction instructions](results/electrode_prototype/qe/README.md#reproduction)
+To rerun the original supervised pipeline or the electronic structure calculations, see the setup instructions and inputs. The commands above can reproduce the DFT comparisons from the archived logs without a Quantum ESPRESSO installation. [Project setup](README.md#setup) · [Quantum ESPRESSO reproduction instructions](results/electrode_prototype/qe/README.md#reproduction)
