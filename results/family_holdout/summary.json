@@ -1,0 +1,688 @@
+{
+  "source": "UCI Superconductivity dataset (ID 464)",
+  "data_integrity": {
+    "records": 21263,
+    "feature_count": 81,
+    "formula_target_rows_exactly_aligned": true,
+    "distinct_element_systems": 3365
+  },
+  "supervised_random_forest": {
+    "method": "5-fold GroupKFold by exact elemental-system set.",
+    "fold_count": 5,
+    "held_out_element_systems": 3365,
+    "records": 21263,
+    "features": 81,
+    "random_forest": {
+      "r2": 0.8491753116639029,
+      "mae_K": 8.599047060154756,
+      "rmse_K": 13.302764240428015,
+      "system_macro_mae_K": 6.6446877978108985
+    },
+    "training_median_baseline": {
+      "r2": -0.18162776648333745,
+      "mae_K": 27.52956908832244,
+      "rmse_K": 37.23454231498803,
+      "system_macro_mae_K": 22.255870049364123
+    },
+    "prediction_coverage": 1.0,
+    "model": "RandomForestRegressor(n_estimators=500, max_depth=20, min_samples_split=5, min_samples_leaf=3, max_features='sqrt')",
+    "interpretation": "Raw-descriptor RF system-transfer benchmark. The split-protocol table also reports exact-composition and random-row comparisons."
+  },
+  "fixed_model_split_benchmark": {
+    "fold_count": 5,
+    "feature_count": 81,
+    "record_count": 21263,
+    "target": "reported critical temperature in K",
+    "models": {
+      "median_baseline": "DummyRegressor(strategy='median')",
+      "ridge": "StandardScaler + Ridge(alpha=1.0)",
+      "random_forest": "RandomForestRegressor(n_estimators=500, max_depth=20, min_samples_split=5, min_samples_leaf=3, max_features='sqrt')",
+      "hist_gradient_boosting": "HistGradientBoostingRegressor(max_iter=150, learning_rate=0.08, max_leaf_nodes=31, l2_regularization=1.0)"
+    },
+    "tuning": "No hyperparameter search was performed. These are fixed baseline comparisons; do not select a final model from these CV scores without nested validation.",
+    "protocols": {
+      "random_row": {
+        "method": "5-fold shuffled row KFold; same formulas/systems may occur across folds.",
+        "groups": null,
+        "models": {
+          "median_baseline": {
+            "r2": -0.17829698844991593,
+            "mae_K": 27.509100669002493,
+            "rmse_K": 37.18202682763123,
+            "system_macro_mae_K": 22.273020198080093,
+            "folds": [
+              {
+                "fold": 1,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": -0.16961731645193856,
+                "mae_K": 27.127317446508346,
+                "rmse_K": 36.69228299717119
+              },
+              {
+                "fold": 2,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": -0.1891965463940104,
+                "mae_K": 28.1265652598166,
+                "rmse_K": 37.80020363203211
+              },
+              {
+                "fold": 3,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": -0.15622022043769634,
+                "mae_K": 26.485419608511638,
+                "rmse_K": 35.96932093303419
+              },
+              {
+                "fold": 4,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": -0.19796878403166174,
+                "mae_K": 28.188911853245532,
+                "rmse_K": 37.93125106271811
+              },
+              {
+                "fold": 5,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": -0.17931542671899958,
+                "mae_K": 27.6174745014111,
+                "rmse_K": 37.48043735367791
+              }
+            ]
+          },
+          "ridge": {
+            "r2": 0.7350203107590234,
+            "mae_K": 13.34516120688665,
+            "rmse_K": 17.632421915189493,
+            "system_macro_mae_K": 12.740288633283981,
+            "folds": [
+              {
+                "fold": 1,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.7368440027247605,
+                "mae_K": 13.21869468670193,
+                "rmse_K": 17.404416818660494
+              },
+              {
+                "fold": 2,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.73462745739957,
+                "mae_K": 13.459295405009076,
+                "rmse_K": 17.85645783287854
+              },
+              {
+                "fold": 3,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.7222769053820395,
+                "mae_K": 13.370461106706877,
+                "rmse_K": 17.628605402274218
+              },
+              {
+                "fold": 4,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": 0.7385701576155266,
+                "mae_K": 13.328529419507435,
+                "rmse_K": 17.719521775826653
+              },
+              {
+                "fold": 5,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": 0.7414377380860111,
+                "mae_K": 13.348822366748339,
+                "rmse_K": 17.549802334678784
+              }
+            ]
+          },
+          "random_forest": {
+            "r2": 0.9238981556768058,
+            "mae_K": 5.401551269900505,
+            "rmse_K": 9.44937897430242,
+            "system_macro_mae_K": 5.327272988196021,
+            "folds": [
+              {
+                "fold": 1,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.9280389119376345,
+                "mae_K": 5.293464884766756,
+                "rmse_K": 9.101263753569551
+              },
+              {
+                "fold": 2,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.920919735847063,
+                "mae_K": 5.45500280455096,
+                "rmse_K": 9.747682510483413
+              },
+              {
+                "fold": 3,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.922666573959605,
+                "mae_K": 5.244252791336963,
+                "rmse_K": 9.302412295383807
+              },
+              {
+                "fold": 4,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": 0.9228047331843614,
+                "mae_K": 5.589981882203986,
+                "rmse_K": 9.62874648906815
+              },
+              {
+                "fold": 5,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": 0.924985066191134,
+                "mae_K": 5.4251038298538905,
+                "rmse_K": 9.45286651796389
+              }
+            ]
+          },
+          "hist_gradient_boosting": {
+            "r2": 0.911718265368761,
+            "mae_K": 6.310181753656016,
+            "rmse_K": 10.177499858485405,
+            "system_macro_mae_K": 6.016371062583448,
+            "folds": [
+              {
+                "fold": 1,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.9155615577009608,
+                "mae_K": 6.206524205341,
+                "rmse_K": 9.858774796627618
+              },
+              {
+                "fold": 2,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.9087662323928032,
+                "mae_K": 6.369023239501377,
+                "rmse_K": 10.469962465449944
+              },
+              {
+                "fold": 3,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.9079780537529096,
+                "mae_K": 6.162650990885155,
+                "rmse_K": 10.147467425346353
+              },
+              {
+                "fold": 4,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": 0.910640159794628,
+                "mae_K": 6.488623305476484,
+                "rmse_K": 10.359662520838341
+              },
+              {
+                "fold": 5,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": 0.915379675969587,
+                "mae_K": 6.324132263864688,
+                "rmse_K": 10.039844864717294
+              }
+            ]
+          }
+        }
+      },
+      "exact_composition": {
+        "method": "5-fold GroupKFold by exact normalized elemental ratios.",
+        "groups": 15164,
+        "models": {
+          "median_baseline": {
+            "r2": -0.1777677029881457,
+            "mae_K": 27.508479872313412,
+            "rmse_K": 37.1736748938833,
+            "system_macro_mae_K": 22.278296393765345,
+            "folds": [
+              {
+                "fold": 1,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": -0.20374156017542822,
+                "mae_K": 28.273290971079238,
+                "rmse_K": 38.10858624453321
+              },
+              {
+                "fold": 2,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": -0.1559123381847891,
+                "mae_K": 26.922632651069833,
+                "rmse_K": 36.2862486355074
+              },
+              {
+                "fold": 3,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": -0.17227722919496924,
+                "mae_K": 27.460593322360687,
+                "rmse_K": 37.07117757031516
+              },
+              {
+                "fold": 4,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": -0.19265832253934723,
+                "mae_K": 27.917888193791153,
+                "rmse_K": 37.7233507467303
+              },
+              {
+                "fold": 5,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": -0.16600467329138402,
+                "mae_K": 26.96796339604892,
+                "rmse_K": 36.64875865060935
+              }
+            ]
+          },
+          "ridge": {
+            "r2": 0.7328525860247097,
+            "mae_K": 13.423391419682668,
+            "rmse_K": 17.70439796736533,
+            "system_macro_mae_K": 12.767430198556387,
+            "folds": [
+              {
+                "fold": 1,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.7334577156024888,
+                "mae_K": 13.668068894072663,
+                "rmse_K": 17.9324351007148
+              },
+              {
+                "fold": 2,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.7303974828909567,
+                "mae_K": 13.050397404951749,
+                "rmse_K": 17.52433689576554
+              },
+              {
+                "fold": 3,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.7434365515813436,
+                "mae_K": 13.246361360405874,
+                "rmse_K": 17.342775777824315
+              },
+              {
+                "fold": 4,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": 0.7322284977324722,
+                "mae_K": 13.653366547882783,
+                "rmse_K": 17.874521214273866
+              },
+              {
+                "fold": 5,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": 0.7236881990506938,
+                "mae_K": 13.498834703564912,
+                "rmse_K": 17.840574700243952
+              }
+            ]
+          },
+          "random_forest": {
+            "r2": 0.9197285544517877,
+            "mae_K": 5.6356365108489115,
+            "rmse_K": 9.70479169362959,
+            "system_macro_mae_K": 5.4618951729432625,
+            "folds": [
+              {
+                "fold": 1,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.9224190500712373,
+                "mae_K": 5.535035326156537,
+                "rmse_K": 9.674616450855112
+              },
+              {
+                "fold": 2,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.9123880958810797,
+                "mae_K": 5.596175466280318,
+                "rmse_K": 9.98990094405173
+              },
+              {
+                "fold": 3,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.9292383499610959,
+                "mae_K": 5.399249613580237,
+                "rmse_K": 9.107940666802751
+              },
+              {
+                "fold": 4,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": 0.9199863178654627,
+                "mae_K": 5.75101224824421,
+                "rmse_K": 9.770895497081375
+              },
+              {
+                "fold": 5,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": 0.9139732017114476,
+                "mae_K": 5.896798434584983,
+                "rmse_K": 9.954650190318128
+              }
+            ]
+          },
+          "hist_gradient_boosting": {
+            "r2": 0.9090979990926398,
+            "mae_K": 6.483467382066814,
+            "rmse_K": 10.327433269758707,
+            "system_macro_mae_K": 6.106784304001295,
+            "folds": [
+              {
+                "fold": 1,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.9123615589488102,
+                "mae_K": 6.375546898148112,
+                "rmse_K": 10.282613968775413
+              },
+              {
+                "fold": 2,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.9021332421550589,
+                "mae_K": 6.4716572860615305,
+                "rmse_K": 10.558378408935758
+              },
+              {
+                "fold": 3,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.918258778903363,
+                "mae_K": 6.295553071339504,
+                "rmse_K": 9.789077744439826
+              },
+              {
+                "fold": 4,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": 0.9110983804238265,
+                "mae_K": 6.518804204834256,
+                "rmse_K": 10.299285011644804
+              },
+              {
+                "fold": 5,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": 0.9008878477277488,
+                "mae_K": 6.755847802935295,
+                "rmse_K": 10.684952037945033
+              }
+            ]
+          }
+        }
+      },
+      "element_system": {
+        "method": "5-fold GroupKFold by exact elemental-system set.",
+        "groups": 3365,
+        "models": {
+          "median_baseline": {
+            "r2": -0.18162776648333745,
+            "mae_K": 27.52956908832244,
+            "rmse_K": 37.23454231498803,
+            "system_macro_mae_K": 22.255870049364123,
+            "folds": [
+              {
+                "fold": 1,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": -0.2600859286096384,
+                "mae_K": 29.551105313896073,
+                "rmse_K": 39.0658523672196
+              },
+              {
+                "fold": 2,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": -0.10628721202685343,
+                "mae_K": 22.447151634140607,
+                "rmse_K": 30.48197898678102
+              },
+              {
+                "fold": 3,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": -0.2603082962477381,
+                "mae_K": 31.994497484128846,
+                "rmse_K": 43.27436973762328
+              },
+              {
+                "fold": 4,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": -0.1650849685750626,
+                "mae_K": 27.56164324082785,
+                "rmse_K": 37.42142771771657
+              },
+              {
+                "fold": 5,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": -0.1272287262238645,
+                "mae_K": 26.09311755997178,
+                "rmse_K": 34.694233409831355
+              }
+            ]
+          },
+          "ridge": {
+            "r2": 0.7173137002840326,
+            "mae_K": 13.863442541728622,
+            "rmse_K": 18.212017400625598,
+            "system_macro_mae_K": 12.872983898097289,
+            "folds": [
+              {
+                "fold": 1,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.7452198340824285,
+                "mae_K": 13.541318289302925,
+                "rmse_K": 17.566289330311026
+              },
+              {
+                "fold": 2,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.6682121817373619,
+                "mae_K": 12.649316880849224,
+                "rmse_K": 16.693193654023233
+              },
+              {
+                "fold": 3,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.7521745530014534,
+                "mae_K": 14.696830746421716,
+                "rmse_K": 19.189572640147247
+              },
+              {
+                "fold": 4,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": 0.6807176808492164,
+                "mae_K": 14.511627396747766,
+                "rmse_K": 19.589754252065475
+              },
+              {
+                "fold": 5,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": 0.701112093023422,
+                "mae_K": 13.918284696758137,
+                "rmse_K": 17.86509968900201
+              }
+            ]
+          },
+          "random_forest": {
+            "r2": 0.8491753116639029,
+            "mae_K": 8.599047060154756,
+            "rmse_K": 13.302764240428015,
+            "system_macro_mae_K": 6.6446877978108985,
+            "folds": [
+              {
+                "fold": 1,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.8596279182216664,
+                "mae_K": 8.746431598889282,
+                "rmse_K": 13.038799103834759
+              },
+              {
+                "fold": 2,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.8411627366769919,
+                "mae_K": 7.586044309735366,
+                "rmse_K": 11.550091138446621
+              },
+              {
+                "fold": 3,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.8460720062868972,
+                "mae_K": 9.934350792599446,
+                "rmse_K": 15.12345986966289
+              },
+              {
+                "fold": 4,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": 0.831045913617923,
+                "mae_K": 8.89043283267031,
+                "rmse_K": 14.25036221538907
+              },
+              {
+                "fold": 5,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": 0.8598929662145968,
+                "mae_K": 7.837865304621448,
+                "rmse_K": 12.231542858483536
+              }
+            ]
+          },
+          "hist_gradient_boosting": {
+            "r2": 0.8502284096828117,
+            "mae_K": 8.528721523722915,
+            "rmse_K": 13.256241173124048,
+            "system_macro_mae_K": 6.974504070393265,
+            "folds": [
+              {
+                "fold": 1,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.8449872128935217,
+                "mae_K": 8.88824633223969,
+                "rmse_K": 13.7019060711728
+              },
+              {
+                "fold": 2,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.8331823498904827,
+                "mae_K": 7.73889763653179,
+                "rmse_K": 11.836688340850932
+              },
+              {
+                "fold": 3,
+                "training_records": 17010,
+                "held_out_records": 4253,
+                "r2": 0.867602999061813,
+                "mae_K": 9.065757147331759,
+                "rmse_K": 14.025922265200082
+              },
+              {
+                "fold": 4,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": 0.8367471295382954,
+                "mae_K": 8.86278442933838,
+                "rmse_K": 14.007865604339836
+              },
+              {
+                "fold": 5,
+                "training_records": 17011,
+                "held_out_records": 4252,
+                "r2": 0.8521825631445976,
+                "mae_K": 8.087896970504818,
+                "rmse_K": 12.563600140427143
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "same_system_composition_interpolator": {
+    "method": "GroupKFold grouped by the exact set of elements in each formula",
+    "fold_count": 5,
+    "held_out_element_systems": 3365,
+    "held_out_compositions": 15164,
+    "interpolator_predictions": 0,
+    "interpolator_coverage": 0.0,
+    "interpolator_mae_K": null,
+    "global_training_median_baseline_mae_K": 27.11369239943287,
+    "folds": [
+      {
+        "fold": 1,
+        "training_element_systems": 2692,
+        "held_out_element_systems": 673,
+        "held_out_compositions": 3033,
+        "interpolator_predictions": 0
+      },
+      {
+        "fold": 2,
+        "training_element_systems": 2692,
+        "held_out_element_systems": 673,
+        "held_out_compositions": 3033,
+        "interpolator_predictions": 0
+      },
+      {
+        "fold": 3,
+        "training_element_systems": 2692,
+        "held_out_element_systems": 673,
+        "held_out_compositions": 3033,
+        "interpolator_predictions": 0
+      },
+      {
+        "fold": 4,
+        "training_element_systems": 2692,
+        "held_out_element_systems": 673,
+        "held_out_compositions": 3033,
+        "interpolator_predictions": 0
+      },
+      {
+        "fold": 5,
+        "training_element_systems": 2692,
+        "held_out_element_systems": 673,
+        "held_out_compositions": 3032,
+        "interpolator_predictions": 0
+      }
+    ],
+    "interpretation": "The local interpolator requires neighbors from the same elemental system. With every system held out as a group, it abstains for all compositions; its error is therefore undefined, not zero."
+  }
+}

@@ -1,9 +1,4 @@
-"""
-Material Ranking Module
-=======================
-Ranks all materials by Qubit Suitability Score and cross-references
-with known transmon materials (Al, Nb, NbN, Ta, TiN).
-"""
+"""Legacy exploratory composition-proxy scoring; not validated device performance."""
 
 import os
 import json
@@ -26,11 +21,10 @@ KNOWN_QUBIT_MATERIALS = {
 
 def compute_qubit_suitability_score(X_eng, y_pred, feature_info):
     """
-    Compute composite Qubit Suitability Score for each material.
+    Compute the legacy heuristic score for exploratory comparison only.
     
-    Score combines:
-    - ML-predicted Tc (superconductivity feasibility)
-    - Physics-informed coherence features (loss channel proxies)
+    The proxy combines predicted Tc with engineered composition features.
+    It is not trained or validated against measured resonator loss or coherence.
     
     Weights follow loss channel contributions:
         SM (45%) + MA (10%) → oxide_formation_tendency (inverted)
@@ -107,7 +101,8 @@ def rank_materials(results, splits, feature_info, formula_splits=None, output_di
         output_dir: where to save rankings
     """
     print("\n" + "=" * 70)
-    print("  MATERIAL RANKING — QUBIT SUITABILITY SCORING")
+    print("  LEGACY EXPLORATORY COMPOSITION-PROXY SCORING")
+    print("  Not a validated qubit-electrode performance model.")
     print("=" * 70)
     
     os.makedirs(os.path.join(output_dir, "rankings"), exist_ok=True)
@@ -160,7 +155,7 @@ def rank_materials(results, splits, feature_info, formula_splits=None, output_di
     
     # Top 50
     top50 = ranking.head(50)
-    print(f"\n  TOP 20 CANDIDATE MATERIALS:")
+    print(f"\n  TOP 20 BY LEGACY PROXY SCORE (NOT DEVICE PERFORMANCE):")
     if "formula" in top50.columns:
         print(f"  {'Rank':<6} {'Formula':<30} {'Score':<8} {'Pred Tc':<10} {'Actual Tc':<10}")
         print(f"  {'─'*70}")
@@ -211,7 +206,7 @@ def rank_materials(results, splits, feature_info, formula_splits=None, output_di
     print(f"  Top 50: {top50_path}")
     print(f"  Full:   {full_path}")
     
-    # ── Validate against known qubit materials ──
+    # Report reference-material overlap; this is not physical validation.
     if "formula" in ranking.columns:
         validate_known_materials(ranking)
     
@@ -222,13 +217,12 @@ def rank_materials(results, splits, feature_info, formula_splits=None, output_di
 
 def validate_known_materials(ranking):
     """
-    Validate the ranking against known qubit-relevant materials.
+    Report where reference materials occur in the heuristic ranking.
     
-    Searches for Nb, Al, Ta, TiN, V₃Si, Nb₃Sn in the ranking and reports
-    their rank, score, and percentile. If Ta and Nb rank in the top 5-10%,
-    the scoring formula is validated.
+    A rank percentile is not evidence that the score predicts electrode
+    performance; no measured loss or coherence target is used here.
     """
-    print(f"\n  ┌─── VALIDATION: KNOWN QUBIT MATERIALS ──────────┐")
+    print(f"\n  ┌─── REFERENCE OVERLAP (NOT MODEL VALIDATION) ───┐")
     
     total = len(ranking)
     
@@ -262,8 +256,7 @@ def validate_known_materials(ranking):
         score = best["qubit_suitability_score"]
         tc = best["predicted_Tc_K"]
         
-        marker = "✓" if percentile >= 90 else "~" if percentile >= 70 else "✗"
-        print(f"  │  {name:<12} {rank:>6} {f'/ {total}':>8} {percentile:>7.1f}% {score:>8.4f} {tc:>7.1f}  {marker} │")
+        print(f"  │  {name:<12} {rank:>6} {f'/ {total}':>8} {percentile:>7.1f}% {score:>8.4f} {tc:>7.1f}    │")
         
         validation_results.append({
             "material": name,
@@ -278,19 +271,7 @@ def validate_known_materials(ranking):
     
     print(f"  │{'':50s}│")
     
-    # Summary verdict
-    found = [v for v in validation_results if v.get("found")]
-    top_10_pct = [v for v in found if v.get("percentile", 0) >= 90]
-    
-    if len(top_10_pct) >= 2:
-        print(f"  │  ✓ VALIDATED: {len(top_10_pct)}/{len(found)} known materials    │")
-        print(f"  │    rank in top 10% — scoring formula works!     │")
-    elif len(top_10_pct) >= 1:
-        print(f"  │  ~ PARTIAL: {len(top_10_pct)}/{len(found)} in top 10%            │")
-        print(f"  │    Consider tuning scoring weights.              │")
-    else:
-        print(f"  │  ✗ NOT VALIDATED: 0/{len(found)} in top 10%          │")
-        print(f"  │    Scoring weights need debugging.               │")
+    print("  │  Reference rank overlap does not validate the score. │")
     
     print(f"  └────────────────────────────────────────────────┘")
     

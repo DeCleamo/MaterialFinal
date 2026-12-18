@@ -1,13 +1,13 @@
 """
-Transmon Qubit Materials Screening — Main Pipeline
-===================================================
-Run the entire ML pipeline end-to-end:
+MaterialFinal — Archived Superconducting Tc Pipeline
+=====================================================
+Run the original ML workflow end-to-end:
   1. Load UCI Superconductivity Dataset (21,263 materials)
-  2. Engineer physics-informed features (4 loss channels)
+  2. Engineer legacy composition-proxy features
   3. Train stacking ensemble (RF + NN → XGBoost Judge)
   4. Evaluate on held-out test set
   5. SHAP explainability analysis
-  6. Rank materials by Qubit Suitability Score
+  6. Generate legacy exploratory proxy ranking (not device validated)
   7. Generate publication-quality figures
 
 Usage:
@@ -178,7 +178,7 @@ def main():
         explain_results = {}
 
     # ─── Step 7: Material Ranking ─────────────────────────────────
-    print("\n▶ Step 7/7: Ranking materials...")
+    print("\n▶ Step 7/7: Legacy exploratory proxy ranking (not device validated)...")
 
     # Use stacking pipeline for ranking predictions
     # Wrap pipeline so it has a .predict() compatible with rank_materials
